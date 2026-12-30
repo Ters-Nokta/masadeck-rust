@@ -1,0 +1,4701 @@
+{
+  "generatedFrom": "shared/catalog.js",
+  "widgetCount": 166,
+  "catalog": [
+    {
+      "type": "jog",
+      "cat": "Çekim ve kurgu",
+      "name": "Kurgu topuzu",
+      "icon": "dial",
+      "desc": "Parmakla çevrilen topuz: kare kare git, kesimden kesime atla, yakınlaş. Öndeki uygulamaya göre değişir.",
+      "w": 6,
+      "h": 4,
+      "src": [
+        "console"
+      ],
+      "ops": [
+        "jog"
+      ],
+      "opts": [
+        {
+          "k": "map",
+          "l": "Profiller ([uygulama] altına: Ad = geri / ileri)",
+          "type": "area",
+          "d": "[premiere]\norta = space\nKare = left / right\n5 kare = shift+left / shift+right\nKesim = up / down\nKlibi kaydır = alt+left / alt+right\nKırp = ctrl+left / ctrl+right\nYakınlaştır = alt+wheeldown / alt+wheelup\nGeri al = ctrl+z / ctrl+shift+z\n\n[resolve]\norta = space\nKare = left / right\n1 saniye = shift+left / shift+right\nKesim = up / down\nYakınlaştır = alt+wheeldown / alt+wheelup\nGeri al = ctrl+z / ctrl+shift+z\n\n[afterfx, after effects]\norta = space\nKare = pageup / pagedown\n10 kare = shift+pageup / shift+pagedown\nAnahtar kare = j / k\nGeri al = ctrl+z / ctrl+shift+z\n\n[photoshop]\norta = ctrl+0\nYakınlaştır = alt+wheeldown / alt+wheelup\nGeri al = ctrl+z / ctrl+shift+z\n\n[chrome, msedge, firefox, opera, brave]\norta = play\nKaydır = wheelup / wheeldown\nVideo 5 sn = left / right\nSekme = ctrl+shift+tab / ctrl+tab\nYakınlık = ctrl+wheeldown / ctrl+wheelup\n\n[*]\norta = play\nSes = voldown / volup\nKaydır = wheelup / wheeldown\nParça = prev / next\nGeri al = ctrl+z / ctrl+y"
+        }
+      ],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "renders",
+      "cat": "Çekim ve kurgu",
+      "name": "Çıktılar",
+      "icon": "film",
+      "desc": "Biten videolar kendiliğinden buraya düşer. Telefonda izle, güvenli alana bak, saniyesiyle not al.",
+      "w": 6,
+      "h": 3,
+      "src": [
+        "renders"
+      ],
+      "ops": [
+        "video"
+      ],
+      "opts": [
+        {
+          "k": "dir",
+          "l": "Klasörler (her satıra bir tane, boş = Videolar)",
+          "type": "area",
+          "d": ""
+        },
+        {
+          "k": "only",
+          "l": "Yalnızca adı şöyle başlayan klasörler (virgülle, ör. teslim, final; boş = hepsi)",
+          "type": "text",
+          "d": ""
+        },
+        {
+          "k": "skip",
+          "l": "Adı şöyle başlayan klasör ve dosyaları atla (virgülle)",
+          "type": "text",
+          "d": "stok, sfx, music, img_, dji_, vid_, pxl_, screenrecording, screen_recording"
+        },
+        {
+          "k": "min",
+          "l": "Bundan küçükleri atla (MB)",
+          "type": "num",
+          "d": 1
+        },
+        {
+          "k": "note",
+          "l": "Yeni video bitince telefona haber ver",
+          "type": "bool",
+          "d": true
+        },
+        {
+          "k": "side",
+          "l": "Notları videonun yanına .txt olarak da kaydet",
+          "type": "bool",
+          "d": false
+        }
+      ],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "prompter",
+      "cat": "Çekim ve kurgu",
+      "name": "Prompter",
+      "icon": "script",
+      "desc": "Metin telefonda akar. Bilgisayarda kopyala, buradan al; istersen sen konuştukça aksın.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "script",
+        "kv"
+      ],
+      "ops": [
+        "prompter",
+        "kv"
+      ],
+      "opts": [
+        {
+          "k": "text",
+          "l": "Metin (boş bırakıp telefondan \"Panodan al\" da diyebilirsin)",
+          "type": "area",
+          "d": ""
+        },
+        {
+          "k": "wpm",
+          "l": "Hız (dakikada kelime)",
+          "type": "num",
+          "d": 140
+        }
+      ],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "slate",
+      "cat": "Çekim ve kurgu",
+      "name": "Klaket",
+      "icon": "slate",
+      "desc": "Sahne ve çekim numarası, eşleme için ışık ve bip. Hangi çekimin iyi olduğunu tutar.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv",
+        "slate"
+      ],
+      "opts": [],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "light",
+      "cat": "Çekim ve kurgu",
+      "name": "Dolgu ışığı",
+      "icon": "bulb",
+      "desc": "Telefon ekranını ışığa çevirir: beyaz ayarı, renk, mum, televizyon, polis ve şimşek.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [],
+      "st": "ok",
+      "extra": true,
+      "why": "Tarayıcı ekran parlaklığını değiştiremez; telefonun parlaklığını elle sonuna kadar aç."
+    },
+    {
+      "type": "screen",
+      "cat": "Çekim ve kurgu",
+      "name": "Canlı ekran",
+      "icon": "tv",
+      "desc": "Bilgisayar ekranının seçtiğin parçası canlı görünür: önizleme penceresi, render çubuğu, sohbet.",
+      "w": 5,
+      "h": 4,
+      "src": [],
+      "ops": [
+        "screen"
+      ],
+      "opts": [
+        {
+          "k": "r",
+          "l": "Ekranın neresi",
+          "type": "region",
+          "d": ""
+        },
+        {
+          "k": "fps",
+          "l": "Saniyede kare (en çok 15)",
+          "type": "num",
+          "d": 10
+        },
+        {
+          "k": "cur",
+          "l": "İmleci göster",
+          "type": "bool",
+          "d": true
+        },
+        {
+          "k": "tap",
+          "l": "Dokununca bilgisayarda oraya tıkla",
+          "type": "bool",
+          "d": false
+        }
+      ],
+      "st": "ok",
+      "extra": true,
+      "why": "Bilgisayarda ffmpeg gerekir; sende kurulu."
+    },
+    {
+      "type": "drop",
+      "cat": "Çekim ve kurgu",
+      "name": "Bilgisayara gönder",
+      "icon": "share",
+      "desc": "Telefondaki video, fotoğraf ve dosyaları kablosuz yollar. Çektiğin fotoğraf ve yazdığın metin panoya da düşer.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "drops"
+      ],
+      "ops": [
+        "drop"
+      ],
+      "opts": [
+        {
+          "k": "dir",
+          "l": "Kaydedileceği klasör (boş = İndirilenler\\MasaDeck)",
+          "type": "text",
+          "d": ""
+        },
+        {
+          "k": "max",
+          "l": "En büyük dosya (GB)",
+          "type": "num",
+          "d": 8
+        }
+      ],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "clock",
+      "cat": "Zaman",
+      "name": "Saat",
+      "icon": "clock",
+      "desc": "Büyük saat ve tarih.",
+      "w": 4,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "sec",
+          "l": "Saniyeyi göster",
+          "type": "bool",
+          "d": false
+        },
+        {
+          "k": "date",
+          "l": "Tarihi göster",
+          "type": "bool",
+          "d": true
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "analog",
+      "cat": "Zaman",
+      "name": "Analog saat",
+      "icon": "clock",
+      "desc": "Akrep, yelkovan ve saniye.",
+      "w": 2,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "tz",
+          "l": "Saat dilimi (boş = yerel)",
+          "type": "text",
+          "d": ""
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "worldclock",
+      "cat": "Zaman",
+      "name": "Dünya saatleri",
+      "icon": "globe",
+      "desc": "Birden çok şehrin saati.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "z",
+          "l": "Her satıra: Ad = Bölge/Şehir",
+          "type": "area",
+          "d": "İstanbul = Europe/Istanbul\nLondra = Europe/London\nNew York = America/New_York\nTokyo = Asia/Tokyo"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "calendar",
+      "cat": "Zaman",
+      "name": "Takvim",
+      "icon": "calendar",
+      "desc": "Bu ay, bugün işaretli.",
+      "w": 3,
+      "h": 3,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "progress",
+      "cat": "Zaman",
+      "name": "Zaman ilerlemesi",
+      "icon": "bars",
+      "desc": "Gün, hafta, ay ve yılın ne kadarı geçti.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "countdown",
+      "cat": "Zaman",
+      "name": "Geri sayım",
+      "icon": "flag",
+      "desc": "Bir tarihe kalan süre.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "n",
+          "l": "Ad",
+          "type": "text",
+          "d": "Yılbaşı"
+        },
+        {
+          "k": "d",
+          "l": "Tarih (YYYY-AA-GG SS:DD)",
+          "type": "text",
+          "d": "2027-01-01 00:00"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "pomodoro",
+      "cat": "Zaman",
+      "name": "Pomodoro",
+      "icon": "timer",
+      "desc": "Odak ve mola sayacı, bitince titreşir.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [
+        {
+          "k": "f",
+          "l": "Odak (dk)",
+          "type": "num",
+          "d": 25
+        },
+        {
+          "k": "s",
+          "l": "Mola (dk)",
+          "type": "num",
+          "d": 5
+        },
+        {
+          "k": "l",
+          "l": "Uzun mola (dk)",
+          "type": "num",
+          "d": 15
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "focushistory",
+      "cat": "Zaman",
+      "name": "Odak geçmişi",
+      "icon": "bars",
+      "desc": "Son 7 günde biten pomodoro dakikaları.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "focus"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "timer",
+      "cat": "Zaman",
+      "name": "Hızlı sayaç",
+      "icon": "timer",
+      "desc": "Tek dokunuşla süre başlat.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "p",
+          "l": "Dakikalar (virgülle)",
+          "type": "text",
+          "d": "1, 3, 5, 10, 15, 30"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "alarm",
+      "cat": "Zaman",
+      "name": "Alarm",
+      "icon": "bell",
+      "desc": "Panelin kendi alarmı; ekran açıkken çalar.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [],
+      "st": "kismi",
+      "why": "Tarayıcı telefonun kendi alarmını okuyamaz, o yüzden alarm panelin içinde kurulur."
+    },
+    {
+      "type": "water-intake",
+      "cat": "Zaman",
+      "name": "Su takibi",
+      "icon": "drop",
+      "desc": "Günlük bardak sayısı, her gün sıfırlanır.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [
+        {
+          "k": "goal",
+          "l": "Hedef (ml)",
+          "type": "num",
+          "d": 2500
+        },
+        {
+          "k": "cup",
+          "l": "Bardak (ml)",
+          "type": "num",
+          "d": 250
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "stopwatch",
+      "cat": "Zaman",
+      "name": "Kronometre",
+      "icon": "timer",
+      "desc": "Tur almalı, sayfa yenilense de sürer.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "wordclock",
+      "cat": "Zaman",
+      "name": "Yazıyla saat",
+      "icon": "text",
+      "desc": "\"Onu çeyrek geçiyor\" der.",
+      "w": 4,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "nextup",
+      "cat": "Zaman",
+      "name": "Sıradaki etkinlik",
+      "icon": "calendar",
+      "desc": "Takvimindeki bir sonraki etkinlik ve kalan süre.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "ics"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "ics"
+    },
+    {
+      "type": "prayer-times",
+      "cat": "Zaman",
+      "name": "Namaz vakitleri",
+      "icon": "moon",
+      "desc": "Konumuna göre çevrimdışı hesaplanır.",
+      "w": 3,
+      "h": 3,
+      "src": [
+        "place"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "why": "Diyanet açılarıyla hesaplanır; resmî takvimden 1-2 dakika sapabilir."
+    },
+    {
+      "type": "agenda",
+      "cat": "Günlük",
+      "name": "Ajanda",
+      "icon": "calendar",
+      "desc": "Takvimlerindeki yaklaşan etkinlikler (ICS).",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "ics"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "ics"
+    },
+    {
+      "type": "note",
+      "cat": "Günlük",
+      "name": "Not",
+      "icon": "note",
+      "desc": "Yapışkan not; dokun ve yaz.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "checklist",
+      "cat": "Günlük",
+      "name": "Yapılacaklar",
+      "icon": "check",
+      "desc": "Dokun ve işaretle.",
+      "w": 3,
+      "h": 3,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [
+        {
+          "k": "items",
+          "l": "Maddeler (her satıra bir tane)",
+          "type": "area",
+          "d": "Kurgu\nRender\nYükleme"
+        },
+        {
+          "k": "daily",
+          "l": "Her gün sıfırla",
+          "type": "bool",
+          "d": false
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "counter",
+      "cat": "Günlük",
+      "name": "Sayaç",
+      "icon": "plus",
+      "desc": "Dokundukça sayar.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [
+        {
+          "k": "n",
+          "l": "Ad",
+          "type": "text",
+          "d": "Kahve"
+        },
+        {
+          "k": "daily",
+          "l": "Her gün sıfırla",
+          "type": "bool",
+          "d": true
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "pet",
+      "cat": "Günlük",
+      "name": "Masa dostu",
+      "icon": "heart",
+      "desc": "Bilgisayarın yüküne göre yüzü değişen küçük blob.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "sys"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "breathe",
+      "cat": "Günlük",
+      "name": "Nefes",
+      "icon": "wind",
+      "desc": "Dört saniyelik nefes ritmi.",
+      "w": 2,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "quote",
+      "cat": "Günlük",
+      "name": "Söz",
+      "icon": "text",
+      "desc": "Dönen kısa sözler; dokununca değişir.",
+      "w": 4,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "q",
+          "l": "Sözler (her satıra bir tane)",
+          "type": "area",
+          "d": "Damlaya damlaya göl olur.\nİşleyen demir ışıldar.\nBir elin nesi var, iki elin sesi var.\nSakla samanı, gelir zamanı."
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "label",
+      "cat": "Günlük",
+      "name": "Başlık",
+      "icon": "text",
+      "desc": "Sayfaya yazı başlığı koyar.",
+      "w": 4,
+      "h": 1,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "t",
+          "l": "Yazı",
+          "type": "text",
+          "d": "Masam"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "battery",
+      "cat": "Günlük",
+      "name": "Telefon pili",
+      "icon": "battery",
+      "desc": "Panel telefonunun şarjı.",
+      "w": 2,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "why": "Android Chrome yüzde ve şarj durumunu verir, sıcaklığı vermez."
+    },
+    {
+      "type": "chargecare",
+      "cat": "Günlük",
+      "name": "Pil bakımı",
+      "icon": "battery",
+      "desc": "Telefon şarjı belirlediğin aralıktan çıkınca uyarır.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "lo",
+          "l": "Alt sınır %",
+          "type": "num",
+          "d": 20
+        },
+        {
+          "k": "hi",
+          "l": "Üst sınır %",
+          "type": "num",
+          "d": 80
+        }
+      ],
+      "st": "kismi",
+      "why": "Tarayıcı şarjı durduramaz, yalnızca uyarır."
+    },
+    {
+      "type": "phoneapps",
+      "cat": "Günlük",
+      "name": "Telefon uygulamaları",
+      "icon": "grid",
+      "desc": "Telefondaki uygulamaları açan kısayollar.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "a",
+          "l": "Her satıra: Ad = paket adı",
+          "type": "area",
+          "d": "YouTube = com.google.android.youtube\nWhatsApp = com.whatsapp\nSpotify = com.spotify.music"
+        }
+      ],
+      "st": "kismi",
+      "why": "Tarayıcı uygulama listesini okuyamaz; paket adını sen yazarsın ve her uygulama tarayıcıdan açılmaya izin vermez."
+    },
+    {
+      "type": "pcswitch",
+      "cat": "Günlük",
+      "name": "Diğer bilgisayarlar",
+      "icon": "monitor",
+      "desc": "Başka bir bilgisayardaki MasaDeck paneline geçer.",
+      "w": 2,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "a",
+          "l": "Her satıra: Ad = https adresi",
+          "type": "area",
+          "d": ""
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "photos",
+      "cat": "Günlük",
+      "name": "Fotoğraf çerçevesi",
+      "icon": "image",
+      "desc": "Bilgisayardaki bir klasörün fotoğrafları.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "photos"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "dir",
+          "l": "Klasör yolu",
+          "type": "text",
+          "d": ""
+        },
+        {
+          "k": "sec",
+          "l": "Saniyede bir değiş",
+          "type": "num",
+          "d": 20
+        },
+        {
+          "k": "fill",
+          "l": "Alanı doldur",
+          "type": "bool",
+          "d": true
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "weather",
+      "cat": "Hava",
+      "name": "Hava durumu",
+      "icon": "sun",
+      "desc": "Şu anki sıcaklık, hissedilen, rüzgâr ve nem.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "weather"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "forecast",
+      "cat": "Hava",
+      "name": "Tahmin",
+      "icon": "cloud",
+      "desc": "Saatlik veya günlük tahmin.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "weather"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "m",
+          "l": "Görünüm",
+          "type": "sel",
+          "d": "h",
+          "c": [
+            [
+              "h",
+              "Saatlik"
+            ],
+            [
+              "d",
+              "Günlük"
+            ]
+          ]
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "sun",
+      "cat": "Hava",
+      "name": "Güneş ve ay",
+      "icon": "sun",
+      "desc": "Gün doğumu, batımı ve kalan gün ışığı.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "weather"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "air",
+      "cat": "Hava",
+      "name": "Hava kalitesi",
+      "icon": "wind",
+      "desc": "Avrupa hava kalitesi indeksi ve partiküller.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "air"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "moon",
+      "cat": "Hava",
+      "name": "Ay",
+      "icon": "moon",
+      "desc": "Bu geceki ay, evresine göre çizilir.",
+      "w": 2,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "stat",
+      "cat": "Bilgisayar",
+      "name": "Ölçüm kutusu",
+      "icon": "activity",
+      "desc": "Tek değer ve küçük grafik.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "sys",
+        "gpu"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "m",
+          "l": "Ölçüm",
+          "type": "sel",
+          "d": "cpu",
+          "c": [
+            [
+              "cpu",
+              "İşlemci %"
+            ],
+            [
+              "mem",
+              "Bellek %"
+            ],
+            [
+              "gpu",
+              "Ekran kartı %"
+            ],
+            [
+              "gputemp",
+              "Ekran kartı °C"
+            ],
+            [
+              "vram",
+              "VRAM %"
+            ],
+            [
+              "gpupow",
+              "Ekran kartı W"
+            ],
+            [
+              "ghz",
+              "İşlemci GHz"
+            ],
+            [
+              "cputemp",
+              "İşlemci °C (LHM)"
+            ],
+            [
+              "down",
+              "İndirme"
+            ],
+            [
+              "up",
+              "Yükleme"
+            ],
+            [
+              "read",
+              "Disk okuma"
+            ],
+            [
+              "write",
+              "Disk yazma"
+            ],
+            [
+              "ping",
+              "Ping ms"
+            ],
+            [
+              "commit",
+              "Ayrılan bellek %"
+            ]
+          ]
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "gauge",
+      "cat": "Bilgisayar",
+      "name": "Gösterge",
+      "icon": "gauge",
+      "desc": "Tek ölçüm için kadran.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "sys",
+        "gpu"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "m",
+          "l": "Ölçüm",
+          "type": "sel",
+          "d": "gpu",
+          "c": [
+            [
+              "cpu",
+              "İşlemci %"
+            ],
+            [
+              "mem",
+              "Bellek %"
+            ],
+            [
+              "gpu",
+              "Ekran kartı %"
+            ],
+            [
+              "gputemp",
+              "Ekran kartı °C"
+            ],
+            [
+              "vram",
+              "VRAM %"
+            ],
+            [
+              "gpupow",
+              "Ekran kartı W"
+            ],
+            [
+              "ghz",
+              "İşlemci GHz"
+            ],
+            [
+              "cputemp",
+              "İşlemci °C (LHM)"
+            ],
+            [
+              "down",
+              "İndirme"
+            ],
+            [
+              "up",
+              "Yükleme"
+            ],
+            [
+              "read",
+              "Disk okuma"
+            ],
+            [
+              "write",
+              "Disk yazma"
+            ],
+            [
+              "ping",
+              "Ping ms"
+            ],
+            [
+              "commit",
+              "Ayrılan bellek %"
+            ]
+          ]
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "chart",
+      "cat": "Bilgisayar",
+      "name": "Grafik",
+      "icon": "activity",
+      "desc": "Son iki dakikanın grafiği.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "sys",
+        "gpu"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "m",
+          "l": "Ölçüm",
+          "type": "sel",
+          "d": "cpu",
+          "c": [
+            [
+              "cpu",
+              "İşlemci %"
+            ],
+            [
+              "mem",
+              "Bellek %"
+            ],
+            [
+              "gpu",
+              "Ekran kartı %"
+            ],
+            [
+              "gputemp",
+              "Ekran kartı °C"
+            ],
+            [
+              "vram",
+              "VRAM %"
+            ],
+            [
+              "gpupow",
+              "Ekran kartı W"
+            ],
+            [
+              "ghz",
+              "İşlemci GHz"
+            ],
+            [
+              "cputemp",
+              "İşlemci °C (LHM)"
+            ],
+            [
+              "down",
+              "İndirme"
+            ],
+            [
+              "up",
+              "Yükleme"
+            ],
+            [
+              "read",
+              "Disk okuma"
+            ],
+            [
+              "write",
+              "Disk yazma"
+            ],
+            [
+              "ping",
+              "Ping ms"
+            ],
+            [
+              "commit",
+              "Ayrılan bellek %"
+            ]
+          ]
+        },
+        {
+          "k": "m2",
+          "l": "İkinci ölçüm",
+          "type": "sel",
+          "d": "",
+          "c": [
+            [
+              "",
+              "Yok"
+            ],
+            [
+              "cpu",
+              "İşlemci %"
+            ],
+            [
+              "mem",
+              "Bellek %"
+            ],
+            [
+              "gpu",
+              "Ekran kartı %"
+            ],
+            [
+              "gputemp",
+              "Ekran kartı °C"
+            ],
+            [
+              "vram",
+              "VRAM %"
+            ],
+            [
+              "gpupow",
+              "Ekran kartı W"
+            ],
+            [
+              "ghz",
+              "İşlemci GHz"
+            ],
+            [
+              "cputemp",
+              "İşlemci °C (LHM)"
+            ],
+            [
+              "down",
+              "İndirme"
+            ],
+            [
+              "up",
+              "Yükleme"
+            ],
+            [
+              "read",
+              "Disk okuma"
+            ],
+            [
+              "write",
+              "Disk yazma"
+            ],
+            [
+              "ping",
+              "Ping ms"
+            ],
+            [
+              "commit",
+              "Ayrılan bellek %"
+            ]
+          ]
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "cores",
+      "cat": "Bilgisayar",
+      "name": "Çekirdekler",
+      "icon": "cpu",
+      "desc": "Her işlemci çekirdeğinin yükü.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "sys"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "meters",
+      "cat": "Bilgisayar",
+      "name": "Bellek ve diskler",
+      "icon": "disk",
+      "desc": "RAM, VRAM, diskler ve açık kalma süresi.",
+      "w": 3,
+      "h": 3,
+      "src": [
+        "sys",
+        "gpu"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "gpu",
+      "cat": "Bilgisayar",
+      "name": "Ekran kartı",
+      "icon": "cpu",
+      "desc": "Yük, VRAM, sıcaklık, güç, saat ve fan.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "gpu"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "why": "NVIDIA kartlarda çalışır (nvidia-smi)."
+    },
+    {
+      "type": "topprocs",
+      "cat": "Bilgisayar",
+      "name": "En çok kullananlar",
+      "icon": "list",
+      "desc": "En ağır birkaç uygulama.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "procs"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "processes",
+      "cat": "Bilgisayar",
+      "name": "Süreçler",
+      "icon": "list",
+      "desc": "Uygulama listesi; basılı tutunca kapatır.",
+      "w": 4,
+      "h": 4,
+      "src": [
+        "procs"
+      ],
+      "ops": [
+        "proc"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "games",
+      "cat": "Bilgisayar",
+      "name": "Oyun",
+      "icon": "game",
+      "desc": "Öndeki oyun, oturum süresi ve ekran kartı yükü.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "fg",
+        "gpu",
+        "sys",
+        "games"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "why": "FPS ölçmek yönetici yetkisi ister, o yüzden FPS yok."
+    },
+    {
+      "type": "steam-library",
+      "cat": "Bilgisayar",
+      "name": "Oyun kütüphanesi",
+      "icon": "game",
+      "desc": "Kurulu Steam oyunları; dokununca açılır.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "games"
+      ],
+      "ops": [
+        "game"
+      ],
+      "opts": [],
+      "st": "kismi",
+      "why": "Şimdilik yalnızca Steam oyunlarını bulur."
+    },
+    {
+      "type": "apps",
+      "cat": "Bilgisayar",
+      "name": "Tüm uygulamalar",
+      "icon": "grid",
+      "desc": "Kurulu her uygulama, aramalı. Dokununca açılır, açıksa öne gelir.",
+      "w": 4,
+      "h": 4,
+      "src": [
+        "apps"
+      ],
+      "ops": [
+        "app"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "app-console",
+      "cat": "Bilgisayar",
+      "name": "Uygulamaya göre tuşlar",
+      "icon": "layers",
+      "desc": "Öndeki uygulama değişince tuşlar da değişir.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "fg",
+        "console"
+      ],
+      "ops": [
+        "console"
+      ],
+      "opts": [
+        {
+          "k": "map",
+          "l": "Profiller ([uygulama] altına: Ad = kısayol)",
+          "type": "area",
+          "d": "[premiere, adobe premiere pro]\nKes = ctrl+k\nSeçim = v\nJilet = c\nGeri al = ctrl+z\nRender = enter\nDışa aktar = ctrl+m\n\n[resolve]\nKes = ctrl+b\nJilet = b\nSeçim = a\nGeri al = ctrl+z\nİşaret = m\n\n[afterfx]\nKonum = p\nÖlçek = s\nDöndür = r\nOpaklık = t\nKare kare = u\nRender = ctrl+m\n\n[photoshop]\nFırça = b\nSilgi = e\nTaşı = v\nGeri al = ctrl+z\nDönüştür = ctrl+t\nYeni katman = ctrl+shift+n\n\n[opera, chrome, msedge, firefox]\nYeni sekme = ctrl+t\nKapat = ctrl+w\nGeri getir = ctrl+shift+t\nYenile = f5\nGeri = alt+left\nTam ekran = f11\n\n[code]\nDosya bul = ctrl+p\nKomut = ctrl+shift+p\nTerminal = ctrl+`\nKaydet = ctrl+s\n\n[*]\nKopyala = ctrl+c\nYapıştır = ctrl+v\nGeri al = ctrl+z\nMasaüstü = win+d\nEkran al = win+shift+s\nPencereler = win+tab"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "computer-time",
+      "cat": "Bilgisayar",
+      "name": "Ekran süresi",
+      "icon": "clock",
+      "desc": "Bugün hangi uygulamada ne kadar kaldın.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "ctime"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "why": "Bu widget panele eklenene kadar hiçbir şey kaydedilmez."
+    },
+    {
+      "type": "clipboard",
+      "cat": "Bilgisayar",
+      "name": "Pano geçmişi",
+      "icon": "copy",
+      "desc": "Son 10 kopyalanan metin; yalnızca bellekte tutulur.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "clip"
+      ],
+      "ops": [
+        "clip"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "batteries",
+      "cat": "Bilgisayar",
+      "name": "Aygıt pilleri",
+      "icon": "battery",
+      "desc": "Bluetooth aygıtlarının pil seviyesi.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "batt"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "why": "Windows'un gördüğü Bluetooth aygıtları; kendi USB alıcısını kullanan kulaklık ve fareler görünmez."
+    },
+    {
+      "type": "docker",
+      "cat": "Bilgisayar",
+      "name": "Docker",
+      "icon": "layers",
+      "desc": "Konteynerler; dokununca başlat veya durdur.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "docker"
+      ],
+      "ops": [
+        "docker"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "command",
+      "cat": "Bilgisayar",
+      "name": "Komut çıktısı",
+      "icon": "terminal",
+      "desc": "PowerShell komutunu aralıklarla çalıştırıp çıktısını gösterir.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "cmd"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "c",
+          "l": "Komut",
+          "type": "text",
+          "d": "Get-Date -Format \"HH:mm:ss\""
+        },
+        {
+          "k": "sec",
+          "l": "Kaç saniyede bir",
+          "type": "num",
+          "d": 30
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "trackpad",
+      "cat": "Bilgisayar",
+      "name": "Dokunmatik fare",
+      "icon": "mouse",
+      "desc": "Kaydır, dokun, iki parmakla kaydırma ve sağ tık.",
+      "w": 5,
+      "h": 4,
+      "src": [],
+      "ops": [
+        "input"
+      ],
+      "opts": [
+        {
+          "k": "sp",
+          "l": "Hız",
+          "type": "num",
+          "d": 1.6
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "numpad",
+      "cat": "Bilgisayar",
+      "name": "Sayı tuşları",
+      "icon": "grid",
+      "desc": "Klavyenin sayı bölümü.",
+      "w": 3,
+      "h": 4,
+      "src": [],
+      "ops": [
+        "input"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "dictate",
+      "cat": "Bilgisayar",
+      "name": "Dikte",
+      "icon": "mic",
+      "desc": "Telefona konuş, bilgisayara yazsın.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [
+        "input"
+      ],
+      "opts": [
+        {
+          "k": "lang",
+          "l": "Dil",
+          "type": "text",
+          "d": "tr-TR"
+        }
+      ],
+      "st": "kismi",
+      "why": "Chrome'un ses tanımasını kullanır; ses Google'a gider."
+    },
+    {
+      "type": "onair",
+      "cat": "Bilgisayar",
+      "name": "Yayında",
+      "icon": "dot",
+      "desc": "Mikrofon veya kamera kullanımdayken yanar.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "priv",
+        "obs?"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "meeting-status",
+      "cat": "Bilgisayar",
+      "name": "Toplantı durumu",
+      "icon": "users",
+      "desc": "Mikrofonu ve kamerayı hangi uygulama kullanıyor.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "priv",
+        "obs?"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "rules",
+      "cat": "Bilgisayar",
+      "name": "Kurallar",
+      "icon": "bolt",
+      "desc": "Otomasyon kuralların; bir saat duraklatabilirsin.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "rules"
+      ],
+      "ops": [
+        "rules"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "brightness",
+      "cat": "Bilgisayar",
+      "name": "Ekran parlaklığı",
+      "icon": "sun",
+      "desc": "DDC/CI destekleyen monitörlerin parlaklığı.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "bright"
+      ],
+      "ops": [
+        "bright"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "power-plans",
+      "cat": "Bilgisayar",
+      "name": "Güç planı",
+      "icon": "bolt",
+      "desc": "Windows güç planını değiştirir.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "plans"
+      ],
+      "ops": [
+        "plans"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "desktops",
+      "cat": "Bilgisayar",
+      "name": "Sanal masaüstleri",
+      "icon": "monitor",
+      "desc": "Masaüstleri arasında geç, yeni aç, kapat.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Önceki",
+              "i": "left",
+              "t": "keys",
+              "v": "ctrl+win+left"
+            },
+            {
+              "n": "Tümü",
+              "i": "grid",
+              "t": "keys",
+              "v": "win+tab"
+            },
+            {
+              "n": "Sonraki",
+              "i": "right",
+              "t": "keys",
+              "v": "ctrl+win+right"
+            },
+            {
+              "n": "Yeni",
+              "i": "plus",
+              "t": "keys",
+              "v": "ctrl+win+d"
+            },
+            {
+              "n": "Kapat",
+              "i": "x",
+              "t": "keys",
+              "v": "ctrl+win+f4",
+              "hold": true
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 5
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "system-keys",
+      "cat": "Bilgisayar",
+      "name": "Kilit ve ekran",
+      "icon": "lock",
+      "desc": "Bilgisayarı kilitle veya ekranları kapat.",
+      "w": 2,
+      "h": 1,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Kilitle",
+              "i": "lock",
+              "t": "sys",
+              "v": "lock"
+            },
+            {
+              "n": "Ekranı kapat",
+              "i": "monitor",
+              "t": "sys",
+              "v": "screenoff"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 2
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "power-controls",
+      "cat": "Bilgisayar",
+      "name": "Güç",
+      "icon": "power",
+      "desc": "Uyku, hazırda bekletme, yeniden başlatma, kapatma. Basılı tutmak gerekir.",
+      "w": 4,
+      "h": 1,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Uyku",
+              "i": "moon",
+              "t": "sys",
+              "v": "sleep",
+              "hold": true
+            },
+            {
+              "n": "Hazırda beklet",
+              "i": "disk",
+              "t": "sys",
+              "v": "hibernate",
+              "hold": true
+            },
+            {
+              "n": "Yeniden başlat",
+              "i": "refresh",
+              "t": "sys",
+              "v": "restart",
+              "hold": true
+            },
+            {
+              "n": "Kapat",
+              "i": "power",
+              "t": "sys",
+              "v": "shutdown",
+              "hold": true,
+              "c": "#e5484d"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 4
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "window-layouts",
+      "cat": "Düzen",
+      "name": "Ekran düzenleri",
+      "icon": "layout",
+      "desc": "Tek dokunuşla hangi uygulama hangi ekranın neresinde duracaksa oraya dizer, kapalıysa açar.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "scenes"
+      ],
+      "ops": [
+        "scene"
+      ],
+      "opts": [
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "window-throw",
+      "cat": "Düzen",
+      "name": "Pencereyi taşı",
+      "icon": "monitor",
+      "desc": "Öndeki pencereyi dokunduğun ekrana ve bölmeye koyar.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "mons",
+        "scenes"
+      ],
+      "ops": [
+        "win"
+      ],
+      "opts": [],
+      "st": "ok",
+      "extra": true
+    },
+    {
+      "type": "display-profiles",
+      "cat": "Bilgisayar",
+      "name": "Ekran modu",
+      "icon": "monitor",
+      "desc": "Çözünürlük, yenileme hızı ve çoklu ekran düzeni.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "modes"
+      ],
+      "ops": [
+        "modes"
+      ],
+      "opts": [
+        {
+          "k": "p",
+          "l": "Modlar (virgülle, ör. 2560x1440@144)",
+          "type": "text",
+          "d": ""
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "services",
+      "cat": "Bilgisayar",
+      "name": "Windows hizmetleri",
+      "icon": "server",
+      "desc": "Seçtiğin hizmetlerin durumu; başlat veya durdur.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "services"
+      ],
+      "ops": [
+        "services"
+      ],
+      "opts": [
+        {
+          "k": "s",
+          "l": "Hizmet adları (virgülle)",
+          "type": "text",
+          "d": "Spooler, Audiosrv"
+        }
+      ],
+      "st": "kismi",
+      "why": "Çoğu hizmeti başlatmak yönetici yetkisi ister; MasaDeck yönetici olarak çalışmaz."
+    },
+    {
+      "type": "media",
+      "cat": "Ses ve medya",
+      "name": "Şimdi çalıyor",
+      "icon": "music",
+      "desc": "Kapak, parça, denetim ve konum çubuğu.",
+      "w": 5,
+      "h": 2,
+      "src": [
+        "media"
+      ],
+      "ops": [
+        "media"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "media-remote",
+      "cat": "Ses ve medya",
+      "name": "Medya kumandası",
+      "icon": "play",
+      "desc": "Büyük önceki, oynat, sonraki tuşları.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "media"
+      ],
+      "ops": [
+        "media"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "media-seek",
+      "cat": "Ses ve medya",
+      "name": "Parça konumu",
+      "icon": "activity",
+      "desc": "Parçada ileri geri git.",
+      "w": 4,
+      "h": 1,
+      "src": [
+        "media"
+      ],
+      "ops": [
+        "media"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "media-modes",
+      "cat": "Ses ve medya",
+      "name": "Karıştır ve tekrarla",
+      "icon": "shuffle",
+      "desc": "Oynatıcı destekliyorsa karıştırma ve tekrar.",
+      "w": 2,
+      "h": 1,
+      "src": [
+        "media"
+      ],
+      "ops": [
+        "media"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "media-sources",
+      "cat": "Ses ve medya",
+      "name": "Medya kaynağı",
+      "icon": "list",
+      "desc": "Panel hangi oynatıcıyı denetlesin?",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "media"
+      ],
+      "ops": [
+        "media"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "media-sleep",
+      "cat": "Ses ve medya",
+      "name": "Müzik uyku sayacı",
+      "icon": "moon",
+      "desc": "Süre bitince sesi yavaşça kısıp durdurur.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "sleep"
+      ],
+      "ops": [
+        "sleep"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "lyrics",
+      "cat": "Ses ve medya",
+      "name": "Şarkı sözleri",
+      "icon": "text",
+      "desc": "Çalan şarkının sözleri, satır satır.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "media",
+        "lyrics"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "why": "Şarkı ve sanatçı adını lrclib.net'e sorar."
+    },
+    {
+      "type": "volume",
+      "cat": "Ses ve medya",
+      "name": "Ses",
+      "icon": "volume",
+      "desc": "Ana ses, kaydırarak ayarla.",
+      "w": 1,
+      "h": 4,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "spectrum",
+      "cat": "Ses ve medya",
+      "name": "Spektrum",
+      "icon": "bars",
+      "desc": "Çalan sesin canlı frekans çubukları.",
+      "w": 5,
+      "h": 2,
+      "src": [
+        "spec"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-mixer",
+      "cat": "Ses ve medya",
+      "name": "Ses karıştırıcı",
+      "icon": "sliders",
+      "desc": "Her uygulamanın sesi ayrı ayrı.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "audio",
+        "levels"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "app-volume",
+      "cat": "Ses ve medya",
+      "name": "Uygulama sesi",
+      "icon": "volume",
+      "desc": "Tek bir uygulamanın sesi.",
+      "w": 1,
+      "h": 4,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [
+        {
+          "k": "app",
+          "l": "Uygulama adı",
+          "type": "text",
+          "d": "Spotify"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "device-volume",
+      "cat": "Ses ve medya",
+      "name": "Aygıt sesi",
+      "icon": "volume",
+      "desc": "Bir çıkış aygıtının sesi.",
+      "w": 1,
+      "h": 4,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [
+        {
+          "k": "dev",
+          "l": "Aygıt adında geçen yazı",
+          "type": "text",
+          "d": ""
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "audio-balance",
+      "cat": "Ses ve medya",
+      "name": "Sağ sol dengesi",
+      "icon": "sliders",
+      "desc": "Hoparlör dengesini ayarlar.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-meter",
+      "cat": "Ses ve medya",
+      "name": "Ses seviyesi",
+      "icon": "bars",
+      "desc": "Çıkış ve mikrofonun canlı seviyesi.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "levels"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "panic-mute",
+      "cat": "Ses ve medya",
+      "name": "Her şeyi sustur",
+      "icon": "mute",
+      "desc": "Tüm çıkışları ve mikrofonları tek dokunuşla kapatır.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "mics-camera-off",
+      "cat": "Ses ve medya",
+      "name": "Mikrofon ve kamera kapat",
+      "icon": "mic",
+      "desc": "Tüm mikrofonları susturur, OBS sanal kamerasını durdurur.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio",
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "microphone",
+      "cat": "Ses ve medya",
+      "name": "Mikrofon",
+      "icon": "mic",
+      "desc": "Mikrofon seviyesi, susturma ve canlı gösterge.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "audio",
+        "levels"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "push-to-talk",
+      "cat": "Ses ve medya",
+      "name": "Bas konuş",
+      "icon": "mic",
+      "desc": "Basılı tuttukça mikrofon açık; bağlantı koparsa kapanır.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-outputs",
+      "cat": "Ses ve medya",
+      "name": "Ses çıkışı",
+      "icon": "speaker",
+      "desc": "Kulaklık, hoparlör veya monitör arasında geç.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-inputs",
+      "cat": "Ses ve medya",
+      "name": "Mikrofon seçimi",
+      "icon": "mic",
+      "desc": "Varsayılan mikrofonu değiştir.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-devices",
+      "cat": "Ses ve medya",
+      "name": "Ses aygıtları",
+      "icon": "speaker",
+      "desc": "Çıkış ve mikrofon seçimi tek yerde.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "audio"
+      ],
+      "ops": [
+        "audio"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-profiles",
+      "cat": "Ses ve medya",
+      "name": "Ses profilleri",
+      "icon": "sliders",
+      "desc": "Şu anki sesleri kaydet, tek dokunuşla geri getir.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "aprof"
+      ],
+      "ops": [
+        "aprof"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-ducking",
+      "cat": "Ses ve medya",
+      "name": "Konuşurken müziği kıs",
+      "icon": "volume",
+      "desc": "Mikrofona konuşunca diğer uygulamalar kısılır.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "duck"
+      ],
+      "ops": [
+        "duck"
+      ],
+      "opts": [
+        {
+          "k": "to",
+          "l": "Kısılacağı oran %",
+          "type": "num",
+          "d": 25
+        },
+        {
+          "k": "thr",
+          "l": "Mikrofon eşiği %",
+          "type": "num",
+          "d": 6
+        },
+        {
+          "k": "skip",
+          "l": "Kısılmayacak uygulamalar",
+          "type": "text",
+          "d": "Discord, Zoom"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "pc-listen",
+      "cat": "Ses ve medya",
+      "name": "Bilgisayarı telefondan dinle",
+      "icon": "headphones",
+      "desc": "Bilgisayarda çalan ses telefondan gelir.",
+      "w": 3,
+      "h": 1,
+      "src": [],
+      "ops": [
+        "listen"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "audio-routing",
+      "cat": "Ses ve medya",
+      "name": "Uygulama ses yönlendirme",
+      "icon": "shuffle",
+      "desc": "Windows'un uygulama başına ses ayarını bilgisayarda açar.",
+      "w": 2,
+      "h": 1,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Ses yönlendirme",
+              "i": "shuffle",
+              "t": "open",
+              "v": "ms-settings:apps-volume"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "kismi",
+      "as": "keys",
+      "why": "Windows bunun için resmî bir programlama yolu sunmuyor; ayar sayfasını açıyoruz."
+    },
+    {
+      "type": "soundboard",
+      "cat": "Ses ve medya",
+      "name": "Ses tahtası",
+      "icon": "music",
+      "desc": "Bilgisayardaki ses dosyalarını çalar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "player",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Örnek",
+              "i": "bell",
+              "t": "sound",
+              "v": "C:\\Windows\\Media\\tada.wav"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "radio",
+      "cat": "Ses ve medya",
+      "name": "İnternet radyosu",
+      "icon": "radio",
+      "desc": "Radyo yayınını bilgisayarda çalar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "player",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key",
+        "player"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Groove Salad",
+              "i": "radio",
+              "t": "radio",
+              "v": "https://ice1.somafm.com/groovesalad-128-mp3"
+            },
+            {
+              "n": "Drone Zone",
+              "i": "radio",
+              "t": "radio",
+              "v": "https://ice1.somafm.com/dronezone-128-mp3"
+            },
+            {
+              "n": "Lush",
+              "i": "radio",
+              "t": "radio",
+              "v": "https://ice1.somafm.com/lush-128-mp3"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "midi-pad",
+      "cat": "Ses ve medya",
+      "name": "MIDI tuşları",
+      "icon": "grid",
+      "desc": "MIDI çıkışına nota veya CC yollar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Do",
+              "i": "music",
+              "t": "midi",
+              "v": "0 note 60 100"
+            },
+            {
+              "n": "Re",
+              "i": "music",
+              "t": "midi",
+              "v": "0 note 62 100"
+            },
+            {
+              "n": "Mi",
+              "i": "music",
+              "t": "midi",
+              "v": "0 note 64 100"
+            },
+            {
+              "n": "CC 1",
+              "i": "sliders",
+              "t": "midi",
+              "v": "0 cc 1 127"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "osc-pad",
+      "cat": "Ses ve medya",
+      "name": "OSC tuşları",
+      "icon": "grid",
+      "desc": "OSC mesajı yollar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Cue",
+              "i": "play",
+              "t": "osc",
+              "v": "127.0.0.1:53000 /go"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "playlists",
+      "cat": "Ses ve medya",
+      "name": "Spotify listeleri",
+      "icon": "list",
+      "desc": "Kısayol koyduğun Spotify listelerini açar.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Beğenilenler",
+              "i": "heart",
+              "t": "open",
+              "v": "spotify:collection"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "media-queue",
+      "cat": "Ses ve medya",
+      "name": "Spotify sırası",
+      "icon": "list",
+      "desc": "Çalan ve sıradaki parçalar.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "spq"
+      ],
+      "ops": [
+        "spotify"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "spotify"
+    },
+    {
+      "type": "spotify-library",
+      "cat": "Ses ve medya",
+      "name": "Spotify kitaplığı",
+      "icon": "music",
+      "desc": "Listelerin; dokununca çalar.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "splib"
+      ],
+      "ops": [
+        "spotify"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "spotify"
+    },
+    {
+      "type": "media-favorites",
+      "cat": "Ses ve medya",
+      "name": "Spotify'da beğen",
+      "icon": "heart",
+      "desc": "Çalan parçayı beğenilenlere ekler.",
+      "w": 2,
+      "h": 1,
+      "src": [
+        "spq"
+      ],
+      "ops": [
+        "spotify"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "spotify"
+    },
+    {
+      "type": "plex-queue",
+      "cat": "Ses ve medya",
+      "name": "Plex",
+      "icon": "play",
+      "desc": "Plex sunucunda şu an oynatılanlar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "plex"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "need": "plex",
+      "why": "Yalnızca gösterir, oynatıcıyı denetlemez."
+    },
+    {
+      "type": "plex-playlists",
+      "cat": "Ses ve medya",
+      "name": "Plex listeleri",
+      "icon": "list",
+      "desc": "Plex oynatma listelerin.",
+      "w": 3,
+      "h": 3,
+      "src": [
+        "plex"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "need": "plex",
+      "why": "Yalnızca listeler, çalma başlatmaz."
+    },
+    {
+      "type": "shortcuts",
+      "cat": "Tuşlar",
+      "name": "Kısayol tuşları",
+      "icon": "grid",
+      "desc": "Stream Deck gibi büyük tuş ızgarası.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Dosyalar",
+              "i": "folder",
+              "t": "open",
+              "v": "explorer.exe"
+            },
+            {
+              "n": "Ekran al",
+              "i": "crop",
+              "t": "keys",
+              "v": "win+shift+s"
+            },
+            {
+              "n": "Masaüstü",
+              "i": "monitor",
+              "t": "keys",
+              "v": "win+d"
+            },
+            {
+              "n": "Görevler",
+              "i": "activity",
+              "t": "keys",
+              "v": "ctrl+shift+esc"
+            },
+            {
+              "n": "Pano",
+              "i": "copy",
+              "t": "keys",
+              "v": "win+v"
+            },
+            {
+              "n": "Emoji",
+              "i": "heart",
+              "t": "keys",
+              "v": "win+."
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "button",
+      "cat": "Tuşlar",
+      "name": "Büyük tuş",
+      "icon": "square",
+      "desc": "Tek bir kocaman tuş.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Ekran al",
+              "i": "crop",
+              "t": "keys",
+              "v": "win+shift+s"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 1
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "app-dock",
+      "cat": "Tuşlar",
+      "name": "Uygulama tuşları",
+      "icon": "grid",
+      "desc": "Seçtiğin uygulamalar kendi simgeleriyle. Dokun: açılır ya da öne gelir. Basılı tut: ekrana gönder, küçült, kapat.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Dosya Gezgini",
+              "i": "folder",
+              "t": "app",
+              "v": "Microsoft.Windows.Explorer"
+            },
+            {
+              "n": "Ayarlar",
+              "i": "gear",
+              "t": "app",
+              "v": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
+            },
+            {
+              "n": "Hesap Makinesi",
+              "i": "grid",
+              "t": "app",
+              "v": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"
+            },
+            {
+              "n": "Ekran Alıntısı",
+              "i": "crop",
+              "t": "app",
+              "v": "Microsoft.ScreenSketch_8wekyb3d8bbwe!App"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "hotkeys",
+      "cat": "Tuşlar",
+      "name": "Klavye kısayolları",
+      "icon": "keyboard",
+      "desc": "Klavye kombinasyonları yollar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Kopyala",
+              "i": "copy",
+              "t": "keys",
+              "v": "ctrl+c"
+            },
+            {
+              "n": "Yapıştır",
+              "i": "note",
+              "t": "keys",
+              "v": "ctrl+v"
+            },
+            {
+              "n": "Geri al",
+              "i": "left",
+              "t": "keys",
+              "v": "ctrl+z"
+            },
+            {
+              "n": "Yinele",
+              "i": "right",
+              "t": "keys",
+              "v": "ctrl+y"
+            },
+            {
+              "n": "Kaydet",
+              "i": "disk",
+              "t": "keys",
+              "v": "ctrl+s"
+            },
+            {
+              "n": "Bul",
+              "i": "search",
+              "t": "keys",
+              "v": "ctrl+f"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "macro-pad",
+      "cat": "Tuşlar",
+      "name": "Makro tuşları",
+      "icon": "bolt",
+      "desc": "Art arda birden çok iş yapan tuşlar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Tarih yaz",
+              "i": "calendar",
+              "t": "macro",
+              "v": "yaz {tarih}\ntuş enter"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "project-launcher",
+      "cat": "Tuşlar",
+      "name": "Projeler",
+      "icon": "folder",
+      "desc": "Proje klasörlerini açar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Belgeler",
+              "i": "folder",
+              "t": "open",
+              "v": "shell:Personal"
+            },
+            {
+              "n": "Videolar",
+              "i": "image",
+              "t": "open",
+              "v": "shell:My Video"
+            },
+            {
+              "n": "İndirilenler",
+              "i": "down",
+              "t": "open",
+              "v": "shell:Downloads"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "snippets",
+      "cat": "Tuşlar",
+      "name": "Hazır metinler",
+      "icon": "text",
+      "desc": "Metni öndeki uygulamaya yazar; içeriği telefona gitmez.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Selam",
+              "i": "text",
+              "t": "text",
+              "v": "Merhaba, nasıl yardımcı olabilirim?"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "presentation",
+      "cat": "Tuşlar",
+      "name": "Sunum kumandası",
+      "icon": "monitor",
+      "desc": "Slaytlar arasında geç, ekranı karart.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Geri",
+              "i": "left",
+              "t": "keys",
+              "v": "pageup"
+            },
+            {
+              "n": "İleri",
+              "i": "right",
+              "t": "keys",
+              "v": "pagedown"
+            },
+            {
+              "n": "Başlat",
+              "i": "play",
+              "t": "keys",
+              "v": "f5"
+            },
+            {
+              "n": "Karart",
+              "i": "square",
+              "t": "keys",
+              "v": "b"
+            },
+            {
+              "n": "Bitir",
+              "i": "x",
+              "t": "keys",
+              "v": "esc"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "focus-profile",
+      "cat": "Tuşlar",
+      "name": "Odak profilleri",
+      "icon": "moon",
+      "desc": "Çalışma düzenini tek tuşla başlatır.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Odaklan",
+              "i": "moon",
+              "t": "macro",
+              "v": "medya duraklat\naç ms-settings:quiethours"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "meeting-controls",
+      "cat": "Tuşlar",
+      "name": "Toplantı tuşları",
+      "icon": "users",
+      "desc": "Toplantı uygulamalarının mikrofon ve kamera kısayolları.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Zoom mikrofon",
+              "i": "mic",
+              "t": "keys",
+              "v": "alt+a"
+            },
+            {
+              "n": "Zoom kamera",
+              "i": "camera",
+              "t": "keys",
+              "v": "alt+v"
+            },
+            {
+              "n": "Teams mikrofon",
+              "i": "mic",
+              "t": "keys",
+              "v": "ctrl+shift+m"
+            },
+            {
+              "n": "Meet mikrofon",
+              "i": "mic",
+              "t": "keys",
+              "v": "ctrl+d"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "meeting-profile",
+      "cat": "Tuşlar",
+      "name": "Toplantı profilleri",
+      "icon": "users",
+      "desc": "Toplantıya girerken yapılacakları tek tuşla yapar.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Toplantı",
+              "i": "users",
+              "t": "macro",
+              "v": "medya duraklat"
+            },
+            {
+              "n": "Bitti",
+              "i": "check",
+              "t": "macro",
+              "v": "medya devam"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "discord-controls",
+      "cat": "Tuşlar",
+      "name": "Discord tuşları",
+      "icon": "headphones",
+      "desc": "Discord'un susturma ve sağırlaştırma kısayolları.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Sustur",
+              "i": "mic",
+              "t": "keys",
+              "v": "ctrl+shift+m"
+            },
+            {
+              "n": "Sağırlaştır",
+              "i": "headphones",
+              "t": "keys",
+              "v": "ctrl+shift+d"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 2
+        }
+      ],
+      "st": "kismi",
+      "as": "keys",
+      "why": "Discord penceresi öndeyken çalışır; her yerde çalışsın istersen Discord'da genel kısayol tanımla."
+    },
+    {
+      "type": "meeting-timer",
+      "cat": "Tuşlar",
+      "name": "Toplantı süresi",
+      "icon": "timer",
+      "desc": "Toplantı sayacı, süre aşılınca kızarır.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "kv"
+      ],
+      "ops": [
+        "kv"
+      ],
+      "opts": [
+        {
+          "k": "max",
+          "l": "Planlanan süre (dk)",
+          "type": "num",
+          "d": 30
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "sessions",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Yapay zekâ oturumları",
+      "icon": "spark",
+      "desc": "Claude Code ve Codex oturumları: çalışıyor, seni bekliyor, boşta.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "ai"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "quotas",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Yapay zekâ kullanımı",
+      "icon": "gauge",
+      "desc": "Bugün ve son 5 saatte harcanan token.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "ai"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "why": "Bilgisayardaki kayıtlardan sayar. Aboneliğinin kalan kotasını göstermek için giriş anahtarını okumak gerekir, onu yapmıyoruz."
+    },
+    {
+      "type": "quotaring",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Kullanım halkası",
+      "icon": "gauge",
+      "desc": "Kendi koyduğun günlük token sınırına göre halka.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "ai"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "lim",
+          "l": "Günlük sınır (milyon token)",
+          "type": "num",
+          "d": 5
+        }
+      ],
+      "st": "kismi",
+      "why": "Resmî kota değil, senin koyduğun sınır."
+    },
+    {
+      "type": "llama-swap",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Yerel model",
+      "icon": "cpu",
+      "desc": "llama-swap yönlendiricisinde yüklü modeller.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "llama"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "url",
+          "l": "Adres",
+          "type": "text",
+          "d": "http://127.0.0.1:8080"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "github",
+      "cat": "Yapay zekâ ve kod",
+      "name": "GitHub",
+      "icon": "branch",
+      "desc": "İnceleme istekleri, açık PR'ların ve bildirimler.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "github"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "github"
+    },
+    {
+      "type": "github-stars",
+      "cat": "Yapay zekâ ve kod",
+      "name": "GitHub yıldızları",
+      "icon": "star",
+      "desc": "Listelediğin depoların yıldız sayısı.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "stars"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "r",
+          "l": "Depolar (virgülle)",
+          "type": "text",
+          "d": "nodejs/node, obsproject/obs-studio"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "gitea",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Gitea",
+      "icon": "branch",
+      "desc": "Kendi Gitea sunucundaki PR ve bildirimler.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "gitea"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "gitea"
+    },
+    {
+      "type": "workflow-runner",
+      "cat": "Yapay zekâ ve kod",
+      "name": "GitHub iş akışları",
+      "icon": "bolt",
+      "desc": "GitHub Actions iş akışı başlatır.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Derle",
+              "i": "bolt",
+              "t": "workflow",
+              "v": "kullanici/depo build.yml main",
+              "hold": true
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "need": "github",
+      "as": "keys"
+    },
+    {
+      "type": "task-runner",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Derle ve test et",
+      "icon": "terminal",
+      "desc": "Komutu çalıştırır, sonucunu tuşun üstünde gösterir.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Node sürümü",
+              "i": "terminal",
+              "t": "cmd",
+              "v": "node --version"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "dev-servers",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Geliştirme sunucuları",
+      "icon": "server",
+      "desc": "Dokun başlat, tekrar dokun durdur.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Örnek sunucu",
+              "i": "server",
+              "t": "server",
+              "v": "ping -t 127.0.0.1"
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "script-pad",
+      "cat": "Yapay zekâ ve kod",
+      "name": "Betikler",
+      "icon": "terminal",
+      "desc": "PowerShell betiklerini çalıştırır.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "tasks",
+        "appon?",
+        "scenes?"
+      ],
+      "ops": [
+        "key"
+      ],
+      "opts": [
+        {
+          "k": "keys",
+          "l": "Tuşlar",
+          "type": "keys",
+          "d": [
+            {
+              "n": "Çöpü say",
+              "i": "terminal",
+              "t": "cmd",
+              "v": "\"Çöpte \" + (New-Object -ComObject Shell.Application).NameSpace(10).Items().Count + \" öğe\""
+            }
+          ]
+        },
+        {
+          "k": "cols",
+          "l": "Sütun (0 = otomatik)",
+          "type": "num",
+          "d": 0
+        }
+      ],
+      "st": "ok",
+      "as": "keys"
+    },
+    {
+      "type": "obs",
+      "cat": "Yayın",
+      "name": "OBS",
+      "icon": "camera",
+      "desc": "Yayın ve kayıt durumu, sahneler.",
+      "w": 5,
+      "h": 3,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-scenes",
+      "cat": "Yayın",
+      "name": "OBS sahneleri",
+      "icon": "layers",
+      "desc": "Sahne değiştir.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-sources",
+      "cat": "Yayın",
+      "name": "OBS kaynakları",
+      "icon": "layers",
+      "desc": "Sahnedeki kaynakları göster veya gizle.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-mixer",
+      "cat": "Yayın",
+      "name": "OBS sesleri",
+      "icon": "sliders",
+      "desc": "OBS girişlerinin sesi.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-recording",
+      "cat": "Yayın",
+      "name": "OBS kayıt ve yayın",
+      "icon": "dot",
+      "desc": "Kayıt, duraklatma ve yayın.",
+      "w": 4,
+      "h": 1,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-replay",
+      "cat": "Yayın",
+      "name": "OBS tekrar",
+      "icon": "refresh",
+      "desc": "Tekrar arabelleğini başlat ve kaydet.",
+      "w": 3,
+      "h": 1,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-transition",
+      "cat": "Yayın",
+      "name": "OBS geçişi",
+      "icon": "shuffle",
+      "desc": "Sahne geçişini seç.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "obs-camera",
+      "cat": "Yayın",
+      "name": "OBS sanal kamera",
+      "icon": "camera",
+      "desc": "Sanal kamerayı aç veya kapat.",
+      "w": 2,
+      "h": 1,
+      "src": [
+        "obs"
+      ],
+      "ops": [
+        "obs"
+      ],
+      "opts": [],
+      "st": "ok",
+      "need": "obs"
+    },
+    {
+      "type": "stocks",
+      "cat": "İnternet",
+      "name": "Borsa",
+      "icon": "chart",
+      "desc": "Hisse ve endeks fiyatları, günlük grafik.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "stocks"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "s",
+          "l": "Semboller (virgülle)",
+          "type": "text",
+          "d": "XU100.IS, THYAO.IS, AAPL, NVDA"
+        }
+      ],
+      "st": "ok",
+      "why": "Yahoo Finance'in resmî olmayan adresini kullanır; fiyatlar gecikmeli olabilir."
+    },
+    {
+      "type": "exchange",
+      "cat": "İnternet",
+      "name": "Döviz",
+      "icon": "coin",
+      "desc": "Avrupa Merkez Bankası günlük kurları.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "fx"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "b",
+          "l": "Birimler (virgülle)",
+          "type": "text",
+          "d": "USD, EUR, GBP"
+        },
+        {
+          "k": "q",
+          "l": "Karşılığı",
+          "type": "text",
+          "d": "TRY"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "crypto",
+      "cat": "İnternet",
+      "name": "Kripto",
+      "icon": "coin",
+      "desc": "Fiyat, 24 saatlik değişim ve 7 günlük grafik.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "crypto"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "c",
+          "l": "CoinGecko adları (virgülle)",
+          "type": "text",
+          "d": "bitcoin, ethereum, solana"
+        },
+        {
+          "k": "q",
+          "l": "Birim",
+          "type": "text",
+          "d": "usd"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "hackernews",
+      "cat": "İnternet",
+      "name": "Hacker News",
+      "icon": "text",
+      "desc": "Öne çıkan başlıklar; dokununca bilgisayarda açılır.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "hn"
+      ],
+      "ops": [
+        "link"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "feeds",
+      "cat": "İnternet",
+      "name": "Haber akışı",
+      "icon": "rss",
+      "desc": "RSS başlıkları; dokununca bilgisayarda açılır.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "feeds"
+      ],
+      "ops": [
+        "link"
+      ],
+      "opts": [
+        {
+          "k": "u",
+          "l": "RSS adresleri (her satıra bir tane)",
+          "type": "area",
+          "d": "https://www.trthaber.com/bilim_teknoloji_articles.rss"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "websites",
+      "cat": "İnternet",
+      "name": "Site durumu",
+      "icon": "globe",
+      "desc": "Sitelerin ayakta mı, kaç ms'de cevap veriyor.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "sites"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "u",
+          "l": "Adresler (her satıra bir tane)",
+          "type": "area",
+          "d": "https://github.com\nhttps://www.google.com"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "image",
+      "cat": "İnternet",
+      "name": "Resim",
+      "icon": "image",
+      "desc": "Bir adresteki resim; istersen aralıklarla yenilenir.",
+      "w": 4,
+      "h": 3,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "u",
+          "l": "Resim adresi (https)",
+          "type": "text",
+          "d": ""
+        },
+        {
+          "k": "sec",
+          "l": "Kaç saniyede bir yenile (0 = hiç)",
+          "type": "num",
+          "d": 0
+        },
+        {
+          "k": "fill",
+          "l": "Alanı doldur",
+          "type": "bool",
+          "d": true
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "html",
+      "cat": "İnternet",
+      "name": "Kendi HTML'in",
+      "icon": "code",
+      "desc": "Kendi HTML, CSS ve JavaScript'in, korumalı alanda.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "sys",
+        "gpu"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "h",
+          "l": "HTML",
+          "type": "area",
+          "d": "<body style=\"margin:0;height:100vh;display:grid;place-items:center;color:#eee;font:600 22vmin sans-serif\"><div id=a>…</div><script>addEventListener(\"message\",e=>{if(e.data.k==\"sys\")a.textContent=\"CPU \"+e.data.d.cpu+\"%\"})</script>"
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "push",
+      "cat": "İnternet",
+      "name": "Gönderilen değer",
+      "icon": "down",
+      "desc": "Betiklerinin POST /api/push/<ad> ile yolladığı değer.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "push"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "key",
+          "l": "Ad",
+          "type": "text",
+          "d": "deneme"
+        },
+        {
+          "k": "unit",
+          "l": "Birim",
+          "type": "text",
+          "d": ""
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "inbox",
+      "cat": "İnternet",
+      "name": "Bildirimler",
+      "icon": "bell",
+      "desc": "POST /api/notify ile gelen son mesajlar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "inbox"
+      ],
+      "ops": [
+        "inbox"
+      ],
+      "opts": [],
+      "st": "ok"
+    },
+    {
+      "type": "mail",
+      "cat": "İnternet",
+      "name": "E-posta",
+      "icon": "mail",
+      "desc": "Okunmamış sayısı; iletiler açılmaz.",
+      "w": 2,
+      "h": 2,
+      "src": [
+        "mail"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "mail"
+    },
+    {
+      "type": "slack",
+      "cat": "İnternet",
+      "name": "Slack",
+      "icon": "mail",
+      "desc": "Senden bahseden son mesajlar.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "slack"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "slack"
+    },
+    {
+      "type": "trello",
+      "cat": "İnternet",
+      "name": "Trello",
+      "icon": "check",
+      "desc": "Kartların, bitiş tarihine göre.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "trello"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "trello"
+    },
+    {
+      "type": "steam",
+      "cat": "İnternet",
+      "name": "Steam arkadaşları",
+      "icon": "users",
+      "desc": "Kim çevrimiçi, ne oynuyor.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "steam"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "steam"
+    },
+    {
+      "type": "steam-activity",
+      "cat": "İnternet",
+      "name": "Steam hareketleri",
+      "icon": "bell",
+      "desc": "Arkadaşların çevrimiçi oldukça ve oyun açtıkça.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "steam"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "steam"
+    },
+    {
+      "type": "ha",
+      "cat": "Ev ve sunucular",
+      "name": "Home Assistant",
+      "icon": "home",
+      "desc": "Işık, priz, sensör; dokununca açar kapatır.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "ha"
+      ],
+      "ops": [
+        "ha"
+      ],
+      "opts": [
+        {
+          "k": "e",
+          "l": "Varlıklar (her satıra bir tane)",
+          "type": "area",
+          "d": "light.salon\nsensor.sicaklik"
+        }
+      ],
+      "st": "ok",
+      "need": "ha"
+    },
+    {
+      "type": "ha-voice",
+      "cat": "Ev ve sunucular",
+      "name": "Eve söyle",
+      "icon": "mic",
+      "desc": "Home Assistant'a sesle komut ver.",
+      "w": 3,
+      "h": 2,
+      "src": [],
+      "ops": [
+        "ha"
+      ],
+      "opts": [],
+      "st": "kismi",
+      "need": "ha",
+      "why": "Konuşma tanımayı Chrome yapar; cevap yazıyla gelir."
+    },
+    {
+      "type": "hadash",
+      "cat": "Ev ve sunucular",
+      "name": "Web sayfası",
+      "icon": "home",
+      "desc": "Home Assistant panosu veya başka bir https sayfası.",
+      "w": 6,
+      "h": 4,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "u",
+          "l": "Adres (https)",
+          "type": "text",
+          "d": ""
+        }
+      ],
+      "st": "kismi",
+      "why": "Sayfa başka sitede gösterilmeye izin vermeli."
+    },
+    {
+      "type": "mqtt",
+      "cat": "Ev ve sunucular",
+      "name": "MQTT",
+      "icon": "radio",
+      "desc": "Dinlediğin konuların son değerleri.",
+      "w": 3,
+      "h": 2,
+      "src": [
+        "mqtt"
+      ],
+      "ops": [],
+      "opts": [
+        {
+          "k": "topics",
+          "l": "Konular (her satıra bir tane)",
+          "type": "area",
+          "d": "ev/#"
+        }
+      ],
+      "st": "ok",
+      "need": "mqtt"
+    },
+    {
+      "type": "klipper",
+      "cat": "Ev ve sunucular",
+      "name": "Klipper yazıcı",
+      "icon": "printer",
+      "desc": "Baskı ilerlemesi, süre ve sıcaklık.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "klipper"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "klipper"
+    },
+    {
+      "type": "bambu",
+      "cat": "Ev ve sunucular",
+      "name": "Bambu Lab yazıcı",
+      "icon": "printer",
+      "desc": "Baskı ilerlemesi, katman ve sıcaklık.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "bambu"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "bambu"
+    },
+    {
+      "type": "octoprint",
+      "cat": "Ev ve sunucular",
+      "name": "OctoPrint yazıcı",
+      "icon": "printer",
+      "desc": "Baskı ilerlemesi, dosya ve sıcaklık.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "octo"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "octo"
+    },
+    {
+      "type": "truenas",
+      "cat": "Ev ve sunucular",
+      "name": "NAS",
+      "icon": "server",
+      "desc": "TrueNAS havuzları ve uyarıları.",
+      "w": 4,
+      "h": 2,
+      "src": [
+        "nas"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "kismi",
+      "need": "nas",
+      "why": "TrueNAS'ın REST arayüzünü kullanır; Unraid ve bu arayüzü kaldıran yeni sürümler desteklenmez."
+    },
+    {
+      "type": "jellyfin",
+      "cat": "Ev ve sunucular",
+      "name": "Jellyfin",
+      "icon": "play",
+      "desc": "Oynatılanlar ve son eklenenler.",
+      "w": 4,
+      "h": 3,
+      "src": [
+        "jelly"
+      ],
+      "ops": [],
+      "opts": [],
+      "st": "ok",
+      "need": "jelly"
+    },
+    {
+      "type": "camera",
+      "cat": "Ev ve sunucular",
+      "name": "Kamera",
+      "icon": "camera",
+      "desc": "IP kameradan canlı görüntü (RTSP, ffmpeg ile).",
+      "w": 4,
+      "h": 3,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "u",
+          "l": "RTSP adresi",
+          "type": "secret",
+          "d": ""
+        },
+        {
+          "k": "fps",
+          "l": "Saniyede kare",
+          "type": "num",
+          "d": 5
+        }
+      ],
+      "st": "ok",
+      "why": "Bilgisayarda ffmpeg gerekir; sende kurulu."
+    },
+    {
+      "type": "stack",
+      "cat": "Düzen",
+      "name": "Akıllı yığın",
+      "icon": "layers",
+      "desc": "Birden çok widget'ı aynı yerde sırayla gösterir.",
+      "w": 4,
+      "h": 2,
+      "src": [],
+      "ops": [],
+      "opts": [
+        {
+          "k": "kids",
+          "l": "İçindekiler",
+          "type": "kids",
+          "d": [
+            "clock",
+            "weather"
+          ]
+        },
+        {
+          "k": "sec",
+          "l": "Kaç saniyede bir değiş",
+          "type": "num",
+          "d": 12
+        }
+      ],
+      "st": "ok"
+    },
+    {
+      "type": "pagebuttons",
+      "cat": "Düzen",
+      "name": "Sayfa tuşları",
+      "icon": "layout",
+      "desc": "Sayfalar arasında geçiş tuşları.",
+      "w": 5,
+      "h": 1,
+      "src": [],
+      "ops": [],
+      "opts": [],
+      "st": "ok"
+    }
+  ],
+  "integrations": {
+    "ics": [
+      "Takvim (ICS)",
+      "Google Takvim → Ayarlar → takvimin → \"iCal biçiminde gizli adres\".",
+      [
+        [
+          "urls",
+          "ICS adresleri (her satıra bir tane)",
+          "secret-area"
+        ]
+      ]
+    ],
+    "obs": [
+      "OBS Studio",
+      "OBS → Araçlar → WebSocket Sunucu Ayarları.",
+      [
+        [
+          "url",
+          "Adres",
+          "text",
+          "ws://127.0.0.1:4455"
+        ],
+        [
+          "pass",
+          "Parola",
+          "secret"
+        ]
+      ]
+    ],
+    "spotify": [
+      "Spotify",
+      "developer.spotify.com üzerinde uygulama aç, yönlendirme adresine http://127.0.0.1:8787/spotify/cb yaz. Denetim için Premium gerekir.",
+      [
+        [
+          "cid",
+          "Client ID",
+          "text"
+        ]
+      ]
+    ],
+    "github": [
+      "GitHub",
+      "Ayrıntılı erişim anahtarı (fine-grained token). İş akışı başlatmak için Actions: yazma izni gerekir.",
+      [
+        [
+          "token",
+          "Anahtar",
+          "secret"
+        ]
+      ]
+    ],
+    "gitea": [
+      "Gitea",
+      "",
+      [
+        [
+          "url",
+          "Adres",
+          "text"
+        ],
+        [
+          "token",
+          "Anahtar",
+          "secret"
+        ]
+      ]
+    ],
+    "ha": [
+      "Home Assistant",
+      "Profilin → Güvenlik → Uzun ömürlü erişim anahtarı.",
+      [
+        [
+          "url",
+          "Adres",
+          "text",
+          "http://homeassistant.local:8123"
+        ],
+        [
+          "token",
+          "Anahtar",
+          "secret"
+        ]
+      ]
+    ],
+    "mail": [
+      "E-posta (IMAP)",
+      "Gmail için uygulama şifresi gerekir. Yalnızca okunmamış sayısı istenir.",
+      [
+        [
+          "host",
+          "Sunucu",
+          "text",
+          "imap.gmail.com"
+        ],
+        [
+          "user",
+          "Kullanıcı",
+          "text"
+        ],
+        [
+          "pass",
+          "Uygulama şifresi",
+          "secret"
+        ]
+      ]
+    ],
+    "slack": [
+      "Slack",
+      "Kendi Slack uygulamanın kullanıcı anahtarı (xoxp, search:read izni).",
+      [
+        [
+          "token",
+          "Anahtar",
+          "secret"
+        ]
+      ]
+    ],
+    "trello": [
+      "Trello",
+      "trello.com/power-ups/admin üzerinden.",
+      [
+        [
+          "key",
+          "API anahtarı",
+          "secret"
+        ],
+        [
+          "token",
+          "Token",
+          "secret"
+        ]
+      ]
+    ],
+    "steam": [
+      "Steam",
+      "steamcommunity.com/dev/apikey",
+      [
+        [
+          "key",
+          "Web API anahtarı",
+          "secret"
+        ],
+        [
+          "id",
+          "SteamID64",
+          "text"
+        ]
+      ]
+    ],
+    "mqtt": [
+      "MQTT",
+      "",
+      [
+        [
+          "host",
+          "Sunucu",
+          "text"
+        ],
+        [
+          "port",
+          "Port",
+          "text",
+          "1883"
+        ],
+        [
+          "user",
+          "Kullanıcı",
+          "text"
+        ],
+        [
+          "pass",
+          "Parola",
+          "secret"
+        ]
+      ]
+    ],
+    "klipper": [
+      "Klipper (Moonraker)",
+      "",
+      [
+        [
+          "url",
+          "Adres",
+          "text",
+          "http://192.168.1.50:7125"
+        ],
+        [
+          "key",
+          "API anahtarı (varsa)",
+          "secret"
+        ]
+      ]
+    ],
+    "bambu": [
+      "Bambu Lab",
+      "Yazıcının ekranında: Ayarlar → LAN modu.",
+      [
+        [
+          "host",
+          "Yazıcının IP adresi",
+          "text"
+        ],
+        [
+          "serial",
+          "Seri numarası",
+          "text"
+        ],
+        [
+          "code",
+          "Erişim kodu",
+          "secret"
+        ]
+      ]
+    ],
+    "octo": [
+      "OctoPrint",
+      "",
+      [
+        [
+          "url",
+          "Adres",
+          "text"
+        ],
+        [
+          "key",
+          "API anahtarı",
+          "secret"
+        ]
+      ]
+    ],
+    "nas": [
+      "TrueNAS",
+      "",
+      [
+        [
+          "url",
+          "Adres",
+          "text"
+        ],
+        [
+          "key",
+          "API anahtarı",
+          "secret"
+        ]
+      ]
+    ],
+    "jelly": [
+      "Jellyfin",
+      "",
+      [
+        [
+          "url",
+          "Adres",
+          "text"
+        ],
+        [
+          "key",
+          "API anahtarı",
+          "secret"
+        ]
+      ]
+    ],
+    "plex": [
+      "Plex",
+      "",
+      [
+        [
+          "url",
+          "Adres",
+          "text",
+          "http://127.0.0.1:32400"
+        ],
+        [
+          "token",
+          "Token",
+          "secret"
+        ]
+      ]
+    ]
+  },
+  "keytypes": [
+    [
+      "app",
+      "Uygulama aç (açıksa öne getir)"
+    ],
+    [
+      "duzen",
+      "Ekran düzenini uygula"
+    ],
+    [
+      "open",
+      "Aç (dosya, klasör, site)"
+    ],
+    [
+      "keys",
+      "Klavye kısayolu"
+    ],
+    [
+      "text",
+      "Metin yaz"
+    ],
+    [
+      "cmd",
+      "PowerShell komutu"
+    ],
+    [
+      "server",
+      "Aç/kapa çalışan komut"
+    ],
+    [
+      "macro",
+      "Makro (adım adım)"
+    ],
+    [
+      "media",
+      "Medya tuşu"
+    ],
+    [
+      "page",
+      "Panel sayfasına git (sayfa no)"
+    ],
+    [
+      "sound",
+      "Ses dosyası çal"
+    ],
+    [
+      "radio",
+      "Radyo yayını çal"
+    ],
+    [
+      "sys",
+      "Sistem (kilitle, uyku, kapat)"
+    ],
+    [
+      "obs",
+      "OBS (yayın, kayıt, sahne Adı, tekrar, kamera)"
+    ],
+    [
+      "http",
+      "Web isteği (GET/POST adres)"
+    ],
+    [
+      "osc",
+      "OSC (sunucu:port /adres değer)"
+    ],
+    [
+      "midi",
+      "MIDI (aygıt note|cc no değer)"
+    ],
+    [
+      "workflow",
+      "GitHub iş akışı (sahip/depo dosya dal)"
+    ]
+  ],
+  "skipped": [
+    [
+      "guba",
+      "Stock forum",
+      "Yalnızca Çin'deki East Money forumu içindir."
+    ],
+    [
+      "discord",
+      "Discord",
+      "Discord bu yerel arayüzü yalnızca kayıtlı uygulamalara açıyor; tuşlarla susturma var (Discord tuşları)."
+    ],
+    [
+      "discord-bar",
+      "Discord current channel",
+      "Aynı neden."
+    ],
+    [
+      "discord-chat",
+      "Discord quick view",
+      "Aynı neden."
+    ],
+    [
+      "discord-pings",
+      "Discord ping ticker",
+      "Aynı neden."
+    ],
+    [
+      "equalizer",
+      "Equalizer",
+      "Phonebox'ta da yalnızca Linux'ta var; Windows'ta ses sürücüsü kurmak gerekir."
+    ],
+    [
+      "external-mixer",
+      "External mixer",
+      "Voicemeeter adlı ayrı bir program ister."
+    ],
+    [
+      "codexbar",
+      "CodexBar",
+      "Ayrı bir programın ekranı."
+    ],
+    [
+      "hermes-office",
+      "Hermes office",
+      "Hermes adlı ayrı bir programa bağlı."
+    ],
+    [
+      "phone-queue",
+      "Phone queue",
+      "Tarayıcı, telefondaki müzik uygulamasının sırasını okuyamaz."
+    ]
+  ]
+}

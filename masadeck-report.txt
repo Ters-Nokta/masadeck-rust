@@ -1,0 +1,105 @@
+﻿MASADECK SYSTEM / MEMORY DIAGNOSTIC
+Generated: 2026-12-30 13:14:01
+Computer: TERS
+
+SYSTEM MEMORY (MB)
+Total RAM: 16322
+Used RAM:  11721
+Free RAM:  4601
+
+MASADECK / RUNTIME RELATED PROCESSES
+
+Name             PID WorkingSetMB PrivateMB Threads CPUSeconds
+----             --- ------------ --------- ------- ----------
+chrome          7112        692,1     670,9      36     3406,3
+chrome          4312        556,4     635,5      32     3035,4
+chrome          1348        232,2     150,9      46        814
+chrome          1252        204,7     454,1      51     3238,8
+chrome         13392          184     153,7      23       62,9
+chrome         23196        133,7     154,8      24       73,8
+msedgewebview2  7780        121,4      93,5      23       30,2
+msedgewebview2 17496        114,6      29,3      58        1,4
+msedgewebview2 29300         98,6      58,2      30        1,3
+msedgewebview2 15216         87,7      66,8      24       28,9
+msedgewebview2 11256         77,8      32,4      54       13,4
+msedgewebview2 15320         75,9      33,1      51       18,9
+msedgewebview2 27560         73,1      65,8      42          2
+msedgewebview2 11956         60,2     102,8      45       10,2
+chrome         12244         58,5      28,4      21        153
+chrome         22028         55,6      36,9      24       29,1
+chrome         23764         54,7      46,9      23        5,1
+msedgewebview2 11800           51     154,9      46       35,8
+chrome         10564           48      42,1      24        3,2
+chrome          6400         46,5      53,5      22        1,4
+msedgewebview2 16428           46      53,5      52       60,5
+msedgewebview2 26092         40,9      10,7      24        0,1
+chrome          9144         39,6      19,5      13        0,1
+chrome         26708         39,3      19,5      13        0,1
+msedgewebview2  1896         38,3      11,5      23        9,8
+msedgewebview2 11980         35,9      11,3      22        1,7
+rustcord        4240         30,5     128,2      33      161,2
+chrome         28568         29,5        14      12          0
+chrome         22976         25,8      10,1      14       99,6
+msedgewebview2 12504           20         7      12          0
+msedgewebview2 17432         18,9      13,7      23        5,5
+chrome         24456         17,7       9,7      12        3,8
+msedgewebview2 12200         15,4       7,2      12        0,1
+msedgewebview2  7472         15,1         7      11        0,3
+msedgewebview2 17440         14,1     314,9      46       95,1
+msedgewebview2 26652           14         3      11          0
+msedgewebview2  8060         11,9       2,9       8        0,1
+msedgewebview2 15908         11,9       2,9       8        0,2
+msedgewebview2 11492         11,6         3       8        0,2
+chrome         13184          8,8       2,5       9        0,3
+masadeck-rust  26228          7,3       2,2      13          0
+msedgewebview2 10488          4,9       7,6      11          1
+msedgewebview2 17572            3       7,2      11        0,2
+msedgewebview2 17316          2,9       338      32      210,3
+
+
+
+TOP 25 PROCESSES BY WORKING SET
+
+Name                                    PID WorkingSetMB PrivateMB Threads CPUSeconds
+----                                    --- ------------ --------- ------- ----------
+Memory Compression                     3528        730,9       4,5      54      112,3
+chrome                                 7112        692,1     670,9      36     3406,3
+chrome                                 4312        556,4     635,5      32     3035,4
+ChatGPT Classic                       16448        545,9     580,5      25     1095,5
+explorer                               8620          488       636     358     1585,4
+MsMpEng                                4064        399,6     504,6      55     3224,5
+Sucrose.Live.MpvPlayer                23100        255,7     620,9      68     2937,1
+chrome                                 1348        232,2     150,9      46        814
+dwm                                    1872        218,2     486,6      59     6147,4
+chrome                                 1252        204,7     454,1      51     3238,8
+Dell.TechHub.Instrumentation.SubAgent 20288        198,7     130,5      32         60
+DDPM.Subagent.User                    13164        198,1     101,5      46      704,8
+ChatGPT Classic                       27348        195,2       180      63      359,9
+StartMenuExperienceHost                9812        193,1     194,5      26       88,3
+PhoneExperienceHost                   16236        185,9     216,6      50       80,6
+chrome                                13392          184     153,7      23       62,9
+RobloxPlayerBeta                       5372        159,8     115,8      24      261,8
+Docker Desktop                        14788        157,1     109,5      49       20,6
+com.docker.backend                     9608        155,8     147,1      46       11,6
+Docker Desktop                        26328        151,6      80,6      20        8,6
+SearchHost                             9788        147,9      93,3      20       45,4
+CrossDeviceService                    15668        146,6      95,8      63      513,8
+RiotClientServices                    14864        136,7     233,7      27      534,1
+Dell.CoreServices.Client              15280        133,7      46,9      31         18
+chrome                                23196        133,7     154,8      24       73,8
+
+
+
+PORT LISTENERS (8787, 8788, 8789)
+
+Port PID   Process      
+---- ---   -------      
+8787       Not listening
+8788       Not listening
+8789 26228 masadeck-rust
+
+
+
+NOTES
+- WorkingSetMB is resident memory; PrivateMB is private committed memory.
+- Process command lines, tokens, config values and secret files are intentionally not collected.

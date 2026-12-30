@@ -1,0 +1,427 @@
+//! Rust-side shadow State Manager for persistent widget state.
+//!
+//! This module mirrors the state mutations selected from server/hub.js:
+//! notify, setPush, kv.set, audio-profile save/delete, prompter script capture,
+//! and inbox.clear. It deliberately starts in shadow-only mode. Production
+//! Node.js remains the sole writer until API routing, WebSocket authority,
+//! and single-writer cutover are explicitly verified.
+
+#![allow(dead_code)]
+
+use std::{
+    io,
+    sync::{Arc, Mutex},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::{Map, Value, json};
+
+use crate::store::Store;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PersistenceMode {
+    ShadowOnly,
+    CanaryWriter,
+}
+
+#[derive(Debug)]
+pub struct StateManager {
+    store: Arc<Store>,
+    state: Mutex<Value>,
+    mode: PersistenceMode,
+}
+
+impl StateManager {
+    /// Safe default: mirror state mutations in memory but never write files.
+    pub fn shadow(store: Arc<Store>) -> Self {
+        Self::new(store, PersistenceMode::ShadowOnly)
+    }
+
+    /// Explicit opt-in constructor for an isolated canary data directory only.
+    /// Do not use with the live Node data directory while Node is running.
+    pub fn canary_writer(store: Arc<Store>) -> Self {
+        Self::new(store, PersistenceMode::CanaryWriter)
+    }
+
+    fn new(store: Arc<Store>, mode: PersistenceMode) -> Self {
+        let state = store.state().clone();
+        Self { store, state: Mutex::new(state), mode }
+    }
+
+    pub fn mode(&self) -> PersistenceMode {
+        self.mode
+    }
+
+    pub fn writes_enabled(&self) -> bool {
+        self.mode == PersistenceMode::CanaryWriter
+    }
+
+    pub fn snapshot(&self) -> io::Result<Value> {
+        self.state.lock().map(|state| state.clone()).map_err(lock_error)
+    }
+
+    /// Mirrors hub.js `notify`: message/title are bounded and inbox is capped at 50.
+    pub fn notify(&self, message: &str, title: Option<&str>) -> io::Result<()> {
+        self.update(|state| {
+            let inbox = ensure_array(state, "inbox");
+            inbox.insert(0, json!({
+                "m": truncate_chars(message, 500),
+                "title": truncate_chars(title.unwrap_or(""), 80),
+                "at": now_ms(),
+            }));
+            inbox.truncate(50);
+            Ok(())
+        })
+    }
+
+    /// Mirrors hub.js `setPush`: latest value plus a 60-sample numeric history.
+    pub fn set_push(&self, key: &str, value: &Value) -> io::Result<()> {
+        validate_key(key, 60)?;
+        self.update(|state| {
+            let push = ensure_object(state, "push");
+            let previous = push.get(key).and_then(Value::as_object).cloned().unwrap_or_default();
+            let mut history = previous.get("h").and_then(Value::as_array).cloned().unwrap_or_default();
+            history.push(numeric_history_value(value));
+            if history.len() > 60 {
+                let trim = history.len() - 60;
+                history.drain(0..trim);
+            }
+            let stored_value = if value.is_object() || value.is_array() {
+                serde_json::to_string(value).unwrap_or_else(|_| "null".to_owned())
+            } else {
+                js_string(value)
+            };
+            push.insert(key.to_owned(), json!({
+                "v": truncate_chars(&stored_value, 200),
+                "at": now_ms(),
+                "h": history,
+            }));
+
+            // Node removes the oldest inserted property once the map grows >200.
+            // Persisted samples carry timestamps, so use the oldest timestamp
+            // as a stable approximation even when serde_json's map is sorted.
+            while push.len() > 200 {
+                let oldest = push.iter()
+                    .min_by_key(|(name, item)| (item.get("at").and_then(Value::as_u64).unwrap_or(0), (**name).clone()))
+                    .map(|(name, _)| name.clone());
+                if let Some(oldest) = oldest { push.remove(&oldest); } else { break; }
+            }
+            Ok(())
+        })
+    }
+
+    /// Mirrors hub.js `kv.set`: shallow-merge widget data, cap JSON size at 20k,
+    /// and optionally account a Pomodoro completion in `focus[day]`.
+    pub fn kv_set(
+        &self,
+        widget_id: &str,
+        patch: &Value,
+        done_minutes: Option<f64>,
+        local_day: Option<&str>,
+    ) -> io::Result<()> {
+        validate_key(widget_id, 40)?;
+        let patch = patch.as_object().ok_or_else(|| invalid("kv.set value must be a JSON object"))?.clone();
+
+        self.update(|state| {
+            let kv = ensure_object(state, "kv");
+            let mut merged = kv.get(widget_id).and_then(Value::as_object).cloned().unwrap_or_default();
+            for (key, value) in patch {
+                merged.insert(key, value);
+            }
+            let merged_value = Value::Object(merged);
+            let json_len_utf16 = serde_json::to_string(&merged_value)
+                .map(|s| s.encode_utf16().count())
+                .unwrap_or(usize::MAX);
+            if json_len_utf16 > 20_000 {
+                // Match hub.js: remove this widget's in-memory state and return
+                // an error without scheduling a disk write.
+                kv.remove(widget_id);
+                return Err(invalid("widget state exceeds 20000 characters"));
+            }
+            kv.insert(widget_id.to_owned(), merged_value);
+
+            if let Some(done) = done_minutes.filter(|n| *n != 0.0 && n.is_finite()) {
+                let day = local_day.ok_or_else(|| invalid("local_day is required for focus accounting"))?;
+                validate_day(day)?;
+                let focus = ensure_object(state, "focus");
+                let previous = focus.get(day).and_then(Value::as_f64).unwrap_or(0.0);
+                focus.insert(day.to_owned(), json_number(previous + done.min(240.0)));
+            }
+            Ok(())
+        })
+    }
+
+    /// Mirrors hub.js `aprof.save`. Caller obtains the audio snapshot from the
+    /// platform bridge; StateManager only persists the bounded state record.
+    pub fn save_audio_profile(&self, name: &str, audio_snapshot: &Value) -> io::Result<()> {
+        self.update(|state| {
+            let profiles = ensure_array(state, "aprof");
+            profiles.insert(0, json!({ "n": truncate_chars(name, 80), "s": audio_snapshot }));
+            profiles.truncate(8);
+            Ok(())
+        })
+    }
+
+    /// Mirrors hub.js `aprof.del`.
+    pub fn delete_audio_profile(&self, index: usize) -> io::Result<()> {
+        self.update(|state| {
+            let profiles = ensure_array(state, "aprof");
+            if index >= profiles.len() {
+                return Err(invalid("audio profile index does not exist"));
+            }
+            profiles.remove(index);
+            Ok(())
+        })
+    }
+
+    /// Mirrors `prompter.clip`'s persisted state shape. Clipboard access remains
+    /// a separate privileged bridge operation; only the resulting text is passed here.
+    pub fn save_script(&self, widget_id: &str, text: &str, base_text: &str) -> io::Result<()> {
+        validate_key(widget_id, 40)?;
+        self.update(|state| {
+            let scripts = ensure_object(state, "scripts");
+            scripts.insert(widget_id.to_owned(), json!({
+                "t": truncate_chars(text, 60_000),
+                "base": base_text,
+            }));
+            Ok(())
+        })
+    }
+
+    /// Mirrors hub.js `inbox.clear`.
+    pub fn clear_inbox(&self) -> io::Result<()> {
+        self.update(|state| {
+            state["inbox"] = Value::Array(Vec::new());
+            Ok(())
+        })
+    }
+
+    fn update<F>(&self, operation: F) -> io::Result<()>
+    where
+        F: FnOnce(&mut Value) -> io::Result<()>,
+    {
+        let mut state = self.state.lock().map_err(lock_error)?;
+        let previous = state.clone();
+        operation(&mut state)?;
+
+        if self.writes_enabled() {
+            if let Err(error) = self.store.schedule_state_snapshot(&state) {
+                *state = previous;
+                return Err(error);
+            }
+        }
+        Ok(())
+    }
+}
+
+fn ensure_object<'a>(root: &'a mut Value, key: &str) -> &'a mut Map<String, Value> {
+    if !root.get(key).is_some_and(Value::is_object) {
+        root[key] = Value::Object(Map::new());
+    }
+    root.get_mut(key).and_then(Value::as_object_mut).expect("object was initialized")
+}
+
+fn ensure_array<'a>(root: &'a mut Value, key: &str) -> &'a mut Vec<Value> {
+    if !root.get(key).is_some_and(Value::is_array) {
+        root[key] = Value::Array(Vec::new());
+    }
+    root.get_mut(key).and_then(Value::as_array_mut).expect("array was initialized")
+}
+
+fn validate_key(value: &str, max: usize) -> io::Result<()> {
+    if value.is_empty() || value.chars().count() > max || value.chars().any(char::is_control) {
+        return Err(invalid("invalid state key"));
+    }
+    Ok(())
+}
+
+fn validate_day(day: &str) -> io::Result<()> {
+    let bytes = day.as_bytes();
+    if bytes.len() != 10
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || !bytes.iter().enumerate().all(|(i, b)| [4, 7].contains(&i) || b.is_ascii_digit())
+    {
+        return Err(invalid("local_day must use YYYY-MM-DD"));
+    }
+    Ok(())
+}
+
+fn truncate_chars(value: &str, max: usize) -> String {
+    value.chars().take(max).collect()
+}
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64
+}
+
+fn numeric_history_value(value: &Value) -> Value {
+    match value {
+        Value::Null => json!(0),
+        Value::Bool(value) => json!(if *value { 1 } else { 0 }),
+        Value::Number(number) => number.as_f64().filter(|n| n.is_finite()).map_or(Value::Null, json_number),
+        Value::String(text) if text.is_empty() => Value::Null,
+        Value::String(text) => text.trim().parse::<f64>().ok().filter(|n| n.is_finite()).map_or(Value::Null, json_number),
+        _ => Value::Null,
+    }
+}
+
+/// JavaScript has a single Number type and JSON.stringify(5.0) emits `5`.
+/// serde_json distinguishes integer and floating-point Number variants, so
+/// normalize finite integral f64 values before building the JSON snapshot.
+fn json_number(value: f64) -> Value {
+    if value.is_finite() && value.fract() == 0.0 {
+        // Keep casts inside exclusive power-of-two bounds: `i64::MAX as f64`
+        // and `u64::MAX as f64` round up to the next representable boundary.
+        if value >= i64::MIN as f64 && value < 9_223_372_036_854_775_808.0 {
+            return json!(value as i64);
+        }
+        if value >= 0.0 && value < 18_446_744_073_709_551_616.0 {
+            return json!(value as u64);
+        }
+    }
+    json!(value)
+}
+
+fn js_string(value: &Value) -> String {
+    match value {
+        Value::Null => "null".to_owned(),
+        Value::Bool(value) => value.to_string(),
+        Value::Number(value) => value.to_string(),
+        Value::String(value) => value.clone(),
+        Value::Array(items) => items.iter().map(|v| if v.is_null() { String::new() } else { js_string(v) }).collect::<Vec<_>>().join(","),
+        Value::Object(_) => "[object Object]".to_owned(),
+    }
+}
+
+fn invalid(message: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidInput, message)
+}
+
+fn lock_error<T>(_: std::sync::PoisonError<T>) -> io::Error {
+    io::Error::new(io::ErrorKind::Other, "state manager lock poisoned")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PersistenceMode, StateManager};
+    use crate::store::Store;
+    use serde_json::{json, Value};
+    use std::{fs, path::PathBuf, sync::Arc, thread, time::{Duration, SystemTime, UNIX_EPOCH}};
+
+    fn temp_dir(label: &str) -> PathBuf {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        std::env::temp_dir().join(format!("masadeck-state-manager-{label}-{}-{nonce}", std::process::id()))
+    }
+
+    fn manager(label: &str, canary: bool) -> (PathBuf, StateManager) {
+        let dir = temp_dir(label);
+        let store = Arc::new(Store::open(&dir).unwrap());
+        let manager = if canary { StateManager::canary_writer(store) } else { StateManager::shadow(store) };
+        (dir, manager)
+    }
+
+    #[test]
+    fn shadow_mode_mutates_in_memory_without_writing_live_files() {
+        let (dir, manager) = manager("shadow", false);
+        assert_eq!(manager.mode(), PersistenceMode::ShadowOnly);
+        manager.notify("hello", Some("title")).unwrap();
+        manager.set_push("cpu", &json!(42)).unwrap();
+        manager.kv_set("clock00", &json!({"value":1}), None, None).unwrap();
+        assert!(!manager.writes_enabled());
+        assert!(!dir.join("state.json").exists());
+        let state = manager.snapshot().unwrap();
+        assert_eq!(state["inbox"][0]["m"], "hello");
+        assert_eq!(state["push"]["cpu"]["h"], json!([42]));
+        assert_eq!(state["kv"]["clock00"]["value"], 1);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn notify_bounds_message_title_and_inbox_to_node_limits() {
+        let (dir, manager) = manager("notify", false);
+        for index in 0..55 { manager.notify(&format!("message-{index}"), Some(&"t".repeat(100))).unwrap(); }
+        let state = manager.snapshot().unwrap();
+        assert_eq!(state["inbox"].as_array().unwrap().len(), 50);
+        assert_eq!(state["inbox"][0]["m"], "message-54");
+        assert_eq!(state["inbox"][0]["title"].as_str().unwrap().chars().count(), 80);
+        assert_eq!(state["inbox"][49]["m"], "message-5");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn push_keeps_sixty_history_samples_and_limits_keys() {
+        let (dir, manager) = manager("push", false);
+        for n in 0..65 { manager.set_push("cpu", &json!(n)).unwrap(); }
+        let mut state = manager.snapshot().unwrap();
+        assert_eq!(state["push"]["cpu"]["h"].as_array().unwrap().len(), 60);
+        assert_eq!(state["push"]["cpu"]["h"][0], 5);
+        assert_eq!(state["push"]["cpu"]["h"][59], 64);
+        for n in 0..205 { manager.set_push(&format!("key-{n:03}"), &json!(n)).unwrap(); }
+        state = manager.snapshot().unwrap();
+        assert_eq!(state["push"].as_object().unwrap().len(), 200);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn push_numeric_history_matches_javascript_integer_number_shape() {
+        let (dir, manager) = manager("push-number-shape", false);
+        manager.set_push("integer", &json!("5.0")).unwrap();
+        manager.set_push("fraction", &json!(1.25)).unwrap();
+        let state = manager.snapshot().unwrap();
+        assert_eq!(state["push"]["integer"]["h"][0], json!(5));
+        assert_eq!(state["push"]["fraction"]["h"][0], json!(1.25));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn kv_set_merges_patch_accounts_focus_and_rejects_oversized_widget_state() {
+        let (dir, manager) = manager("kv", false);
+        manager.kv_set("pomodoro90", &json!({"a":1}), Some(25.0), Some("2026-12-30")).unwrap();
+        manager.kv_set("pomodoro90", &json!({"b":2}), Some(30.0), Some("2026-12-30")).unwrap();
+        let state = manager.snapshot().unwrap();
+        assert_eq!(state["kv"]["pomodoro90"], json!({"a":1,"b":2}));
+        assert_eq!(state["focus"]["2026-12-30"], 55);
+        let too_large = json!({"blob":"x".repeat(20_100)});
+        assert!(manager.kv_set("pomodoro90", &too_large, None, None).is_err());
+        assert!(manager.snapshot().unwrap()["kv"].get("pomodoro90").is_none());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn audio_profiles_are_capped_at_eight_and_can_be_deleted() {
+        let (dir, manager) = manager("aprof", false);
+        for n in 0..10 { manager.save_audio_profile(&format!("profile-{n}"), &json!({"out":[]})).unwrap(); }
+        let state = manager.snapshot().unwrap();
+        assert_eq!(state["aprof"].as_array().unwrap().len(), 8);
+        assert_eq!(state["aprof"][0]["n"], "profile-9");
+        manager.delete_audio_profile(0).unwrap();
+        assert_eq!(manager.snapshot().unwrap()["aprof"].as_array().unwrap().len(), 7);
+        assert!(manager.delete_audio_profile(99).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn scripts_are_bounded_and_inbox_can_be_cleared() {
+        let (dir, manager) = manager("script", false);
+        manager.save_script("prompter00", &"x".repeat(60_100), "base").unwrap();
+        manager.notify("notice", None).unwrap();
+        manager.clear_inbox().unwrap();
+        let state = manager.snapshot().unwrap();
+        assert_eq!(state["scripts"]["prompter00"]["t"].as_str().unwrap().chars().count(), 60_000);
+        assert_eq!(state["scripts"]["prompter00"]["base"], "base");
+        assert_eq!(state["inbox"], json!([]));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn canary_writer_persists_state_after_node_compatible_delay() {
+        let (dir, manager) = manager("canary", true);
+        manager.notify("persist-me", None).unwrap();
+        assert!(!dir.join("state.json").exists());
+        thread::sleep(Duration::from_millis(1650));
+        let disk: Value = serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
+        assert_eq!(disk["inbox"][0]["m"], "persist-me");
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

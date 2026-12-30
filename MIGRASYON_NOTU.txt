@@ -1,0 +1,23 @@
+MasaDeck — Rust + Apple UI ilk calisma paketi
+Tarih: 30 Aralik 2026
+
+KURULUM
+1. ZIP icerigini mevcut C:\Users\tersn\Desktop\masadeck-main klasorune birlestirerek cikartin.
+2. Mevcut data klasorunu SILMEYIN. Bu paket data/ klasorunu icermez; sertifika, telefon eslestirmeleri, DPAPI ile sifrelenmis sirlar ve kullanici ayarlari korunmalidir.
+3. PowerShell'de proje kokune gidin:
+   cd "$env:USERPROFILE\Desktop\masadeck-main"
+4. Ilk Rust kontrolunu calistirin:
+   cargo check
+   cargo test
+   cargo build --release
+   veya rust-kontrol.cmd dosyasini cift tiklayin.
+
+ONEMLI DURUM
+Bu teslim tam Rust gecisi degildir; Node.js sunucusunun yaninda calisan ilk Rust dilimidir.
+- Rust: 127.0.0.1:8789 uzerinde deneysel statik dosya sunumu ve /api/health.
+- Mevcut Node.js sunucusu: 127.0.0.1:8787 ve telefon HTTPS kapisi 8788 icin ana uygulama olmaya devam eder.
+- Telefon TLS/eslestirme, WebSocket, tum API'ler, medya/akislama, entegrasyonlar ve Windows koprusu henuz Rust'a tasinmadi.
+- Bu nedenle baslat.cmd degistirilmedi; Node kaynaklari silinmedi.
+
+Apple tasarim katmani web/apple.css olarak panel ve duzenleyiciye baglidir. Var olan tema ve ayar verileri korunur.
+Rust kodu bu teslimi hazirlayan ortamda cargo/rustc bulunmadigi icin derlenemedi. Ilk kesin derleme kapisi Windows bilgisayarinda cargo check/test komutlaridir.

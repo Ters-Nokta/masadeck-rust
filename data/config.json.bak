@@ -1,0 +1,381 @@
+{
+ "port": 8787,
+ "lanPort": 8788,
+ "lan": true,
+ "place": {
+  "name": "İstanbul",
+  "lat": 41.01,
+  "lon": 28.95
+ },
+ "theme": "gece",
+ "accent": "#9b7bff",
+ "shift": true,
+ "ping": "1.1.1.1",
+ "lhm": "",
+ "ignore": "",
+ "pages": [
+  {
+   "id": "ana",
+   "name": "Ana",
+   "widgets": [
+    {
+     "id": "clock00",
+     "type": "clock",
+     "x": 0,
+     "y": 0,
+     "w": 4,
+     "h": 2
+    },
+    {
+     "id": "weather40",
+     "type": "weather",
+     "x": 4,
+     "y": 0,
+     "w": 3,
+     "h": 2
+    },
+    {
+     "id": "media70",
+     "type": "media",
+     "x": 7,
+     "y": 0,
+     "w": 5,
+     "h": 2
+    },
+    {
+     "id": "gauge62",
+     "type": "gauge",
+     "x": 6,
+     "y": 2,
+     "w": 2,
+     "h": 2,
+     "o": {
+      "m": "cpu"
+     }
+    },
+    {
+     "id": "gauge82",
+     "type": "gauge",
+     "x": 8,
+     "y": 2,
+     "w": 2,
+     "h": 2,
+     "o": {
+      "m": "gpu"
+     }
+    },
+    {
+     "id": "volume112",
+     "type": "volume",
+     "x": 11,
+     "y": 2,
+     "w": 1,
+     "h": 4
+    },
+    {
+     "id": "stat102",
+     "type": "stat",
+     "x": 10,
+     "y": 2,
+     "w": 1,
+     "h": 2,
+     "o": {
+      "m": "mem"
+     }
+    },
+    {
+     "id": "spectrum64",
+     "type": "spectrum",
+     "x": 6,
+     "y": 4,
+     "w": 5,
+     "h": 2
+    },
+    {
+     "id": "droppsfws",
+     "type": "drop",
+     "x": 0,
+     "y": 4,
+     "w": 6,
+     "h": 2
+    },
+    {
+     "id": "worldclockh62gm",
+     "type": "worldclock",
+     "x": 0,
+     "y": 2,
+     "w": 6,
+     "h": 2,
+     "o": {
+      "z": "İstanbul = Europe/Istanbul\nKosova = Europe/Belgrade\nAmerika (New York) = America/New_York"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sdxbte",
+   "name": "Yeni sayfa",
+   "widgets": []
+  },
+  {
+   "id": "sis",
+   "name": "Sistem",
+   "widgets": [
+    {
+     "id": "chart00",
+     "type": "chart",
+     "x": 0,
+     "y": 0,
+     "w": 5,
+     "h": 2,
+     "o": {
+      "m": "cpu",
+      "m2": "gpu"
+     }
+    },
+    {
+     "id": "gpu50",
+     "type": "gpu",
+     "x": 5,
+     "y": 0,
+     "w": 4,
+     "h": 3
+    },
+    {
+     "id": "meters90",
+     "type": "meters",
+     "x": 9,
+     "y": 0,
+     "w": 3,
+     "h": 4
+    },
+    {
+     "id": "chart02",
+     "type": "chart",
+     "x": 0,
+     "y": 2,
+     "w": 5,
+     "h": 2,
+     "o": {
+      "m": "down",
+      "m2": "up"
+     }
+    },
+    {
+     "id": "topprocs53",
+     "type": "topprocs",
+     "x": 5,
+     "y": 3,
+     "w": 4,
+     "h": 3
+    },
+    {
+     "id": "cores04",
+     "type": "cores",
+     "x": 0,
+     "y": 4,
+     "w": 5,
+     "h": 2
+    },
+    {
+     "id": "stat94",
+     "type": "stat",
+     "x": 9,
+     "y": 4,
+     "w": 3,
+     "h": 2,
+     "o": {
+      "m": "ping"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ses",
+   "name": "Ses",
+   "widgets": [
+    {
+     "id": "audiomixer00",
+     "type": "audio-mixer",
+     "x": 0,
+     "y": 0,
+     "w": 5,
+     "h": 6
+    },
+    {
+     "id": "audiooutputs50",
+     "type": "audio-outputs",
+     "x": 5,
+     "y": 0,
+     "w": 4,
+     "h": 3
+    },
+    {
+     "id": "microphone90",
+     "type": "microphone",
+     "x": 9,
+     "y": 0,
+     "w": 3,
+     "h": 2
+    },
+    {
+     "id": "panicmute92",
+     "type": "panic-mute",
+     "x": 9,
+     "y": 2,
+     "w": 3,
+     "h": 2
+    },
+    {
+     "id": "spectrum53",
+     "type": "spectrum",
+     "x": 5,
+     "y": 3,
+     "w": 4,
+     "h": 3
+    },
+    {
+     "id": "audiometer94",
+     "type": "audio-meter",
+     "x": 9,
+     "y": 4,
+     "w": 3,
+     "h": 2
+    }
+   ]
+  },
+  {
+   "id": "kod",
+   "name": "Kod",
+   "widgets": [
+    {
+     "id": "sessions00",
+     "type": "sessions",
+     "x": 3,
+     "y": 0,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "id": "quotas60",
+     "type": "quotas",
+     "x": 3,
+     "y": 3,
+     "w": 3,
+     "h": 3
+    },
+    {
+     "id": "pomodoro90",
+     "type": "pomodoro",
+     "x": 9,
+     "y": 0,
+     "w": 3,
+     "h": 4
+    },
+    {
+     "id": "checklist92",
+     "type": "checklist",
+     "x": 0,
+     "y": 0,
+     "w": 3,
+     "h": 4,
+     "o": {
+      "items": "C# Öğren"
+     }
+    },
+    {
+     "id": "computertimetck4m",
+     "type": "computer-time",
+     "x": 6,
+     "y": 4,
+     "w": 3,
+     "h": 2
+    },
+    {
+     "id": "stackkldpa",
+     "type": "stack",
+     "x": 6,
+     "y": 0,
+     "w": 3,
+     "h": 4,
+     "o": {
+      "kids": [
+       "worldclock",
+       "weather"
+      ]
+     }
+    },
+    {
+     "id": "powercontrolsjsy3h",
+     "type": "power-controls",
+     "x": 9,
+     "y": 4,
+     "w": 3,
+     "h": 2
+    },
+    {
+     "id": "servicesuk40f",
+     "type": "services",
+     "x": 0,
+     "y": 4,
+     "w": 3,
+     "h": 2
+    }
+   ]
+  },
+  {
+   "id": "sfdvso",
+   "name": "Canlı ekran",
+   "widgets": [
+    {
+     "id": "screent7x4v",
+     "type": "screen",
+     "x": 0,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "o": {
+      "tap": true,
+      "fps": 30,
+      "r": {
+       "x": 0,
+       "y": 0,
+       "w": 1920,
+       "h": 1080
+      }
+     }
+    },
+    {
+     "id": "llamaswapg3e1f",
+     "type": "llama-swap",
+     "x": 6,
+     "y": 0,
+     "w": 6,
+     "h": 6,
+     "o": {
+      "url": ""
+     }
+    }
+   ]
+  }
+ ],
+ "devices": [
+  {
+   "id": "43f353ff2266",
+   "name": "Android telefon",
+   "hash": "3d1484efe893efa66ef9d50100c2a7c045670e6cfd2320c9093336348f894e8f",
+   "at": 1798532217184,
+   "last": 1798532346734
+  },
+  {
+   "id": "8432e9ee2a83",
+   "name": "Realme RMX3933 (uygulama)",
+   "hash": "6dfaeb08178051cccfd9e59415233c7625e7b2ade19da472fe01e44291db9386",
+   "at": 1798595924854,
+   "last": 1798599860670
+  }
+ ],
+ "rules": [],
+ "scenes": [],
+ "integ": {}
+}

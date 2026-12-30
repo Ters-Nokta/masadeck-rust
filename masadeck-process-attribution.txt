@@ -1,0 +1,63 @@
+﻿MASADECK PROCESS ATTRIBUTION (sanitized)
+Generated: 2026-12-30 13:26:57
+Total RAM MB: 16322
+Free RAM MB: 1249
+
+PROCESS TREE CANDIDATES (all Chrome/WebView2 processes are listed; they are NOT assumed to belong to MasaDeck)
+
+Name                 PID ParentPID ParentName            Role                        WorkingSetMB PrivateMB Threads
+----                 --- --------- ----------            ----                        ------------ --------- -------
+chrome.exe          7112      1348 chrome.exe            renderer                           624,5     602,1      33
+chrome.exe          4312      1348 chrome.exe            renderer                           533,9     622,1      32
+chrome.exe          1348      8620 explorer.exe          browser-root-or-app-process        239,7     154,5      47
+chrome.exe          1252      1348 chrome.exe            gpu-process                          206     459,3      52
+chrome.exe         13392      1348 chrome.exe            renderer                             183     153,1      23
+chrome.exe         23196      1348 chrome.exe            renderer                           135,8     156,6      24
+msedgewebview2.exe  7780     11256 msedgewebview2.exe    renderer                           125,1      98,4      24
+msedgewebview2.exe 11256      9788 SearchHost.exe        browser-root-or-app-process         79,9      33,3      56
+msedgewebview2.exe 15320      7420 Hamax.exe             browser-root-or-app-process         75,4        33      50
+msedgewebview2.exe 15216     15320 msedgewebview2.exe    renderer                            72,3      66,3      24
+msedgewebview2.exe 11956     11256 msedgewebview2.exe    gpu-process                         60,8      91,9      45
+chrome.exe         12244      1348 chrome.exe            utility                             58,1      27,9      21
+chrome.exe         22028      1348 chrome.exe            renderer                            57,1      38,5      24
+chrome.exe         23764      1348 chrome.exe            renderer                              55        47      23
+msedgewebview2.exe 11800     15320 msedgewebview2.exe    gpu-process                         50,9     154,9      46
+chrome.exe         10564      1348 chrome.exe            renderer                            50,6      44,1      24
+chrome.exe          6400      1348 chrome.exe            utility                             46,5      53,5      22
+msedgewebview2.exe 16428      4356 WhatsApp.Root.exe     browser-root-or-app-process           46      53,5      53
+chrome.exe         22720      1348 chrome.exe            renderer                              39      19,2      13
+msedgewebview2.exe  1896     15320 msedgewebview2.exe    utility                             38,3      11,6      24
+msedgewebview2.exe 11980     11256 msedgewebview2.exe    utility                             35,7      11,3      24
+rustcord.exe        4240     14300 parent-exited/unknown main/unknown                        33,7     128,1      33
+chrome.exe         17360      1348 chrome.exe            renderer                            29,5        14      12
+chrome.exe         22976      1348 chrome.exe            utility                             24,4       8,8      11
+msedgewebview2.exe 17432     16428 msedgewebview2.exe    utility                             18,6      13,7      23
+chrome.exe         24456      1348 chrome.exe            utility                             17,8       9,7      12
+msedgewebview2.exe 12200     11256 msedgewebview2.exe    utility                             15,4       7,2      12
+msedgewebview2.exe  7472     15320 msedgewebview2.exe    utility                             15,1         7      11
+msedgewebview2.exe 17440     16428 msedgewebview2.exe    gpu-process                         13,9       315      46
+msedgewebview2.exe 15908     16428 msedgewebview2.exe    crashpad-handler                    11,9       2,9       8
+msedgewebview2.exe  8060     15320 msedgewebview2.exe    crashpad-handler                    11,8       2,9       8
+msedgewebview2.exe 11492     11256 msedgewebview2.exe    crashpad-handler                    11,5         3       8
+chrome.exe         13184      1348 chrome.exe            crashpad-handler                     8,8       2,5       8
+masadeck-rust.exe  26228     14696 powershell.exe        main/unknown                           7       2,2      13
+msedgewebview2.exe 10488     16428 msedgewebview2.exe    utility                                5       7,7      13
+msedgewebview2.exe 17572     16428 msedgewebview2.exe    utility                              3,1       7,2      11
+msedgewebview2.exe 17316     16428 msedgewebview2.exe    renderer                             2,8       338      32
+
+
+
+
+PORTS
+
+Port PID   Process          
+---- ---   -------          
+8787       Not listening    
+8788       Not listening    
+8789 26228 masadeck-rust.exe
+
+
+
+
+Notes: Working set is resident memory and may include shared pages; do not sum it as exact unique RAM.
+Command lines, browser URLs, user profile paths, config values and secrets were not collected into this report.
