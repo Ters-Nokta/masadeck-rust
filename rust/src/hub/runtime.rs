@@ -38,6 +38,7 @@ struct ClientSession {
     ptt: bool,
     ear: bool,
     face: bool,
+    outbound: Option<tokio::sync::mpsc::UnboundedSender<Value>>,
     last_seen_ms: u64,
 }
 
@@ -87,6 +88,7 @@ impl HubRuntime {
             ptt: false,
             ear: false,
             face: false,
+            outbound: None,
             last_seen_ms: now_ms(),
         };
 
@@ -125,6 +127,45 @@ impl HubRuntime {
         client.last_seen_ms = now_ms();
 
         true
+    }
+
+    pub fn attach_outbound(
+        &self,
+        client_id: u64,
+        sender: tokio::sync::mpsc::UnboundedSender<Value>,
+    ) -> bool {
+        let mut clients = self
+            .clients
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+
+        let Some(client) = clients.get_mut(&client_id) else {
+            return false;
+        };
+
+        client.outbound = Some(sender);
+        true
+    }
+
+    pub fn send_to_subscribers(&self, widget_id: &str, message: Value) -> usize {
+        let clients = self
+            .clients
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+
+        let mut delivered = 0;
+
+        for client in clients.values() {
+            if client.widget_ids.iter().any(|id| id == widget_id) {
+                if let Some(sender) = &client.outbound {
+                    if sender.send(message.clone()).is_ok() {
+                        delivered += 1;
+                    }
+                }
+            }
+        }
+
+        delivered
     }
 
     pub fn set_flags(
@@ -239,6 +280,31 @@ mod tests {
 
         assert_eq!(hub.diagnostics().subscribed_widgets, 80);
         assert_eq!(hub.diagnostics().active_clients, 1);
+    }
+
+    #[tokio::test]
+    async fn outbound_messages_reach_only_subscribed_widget_clients() {
+        let hub = HubRuntime::new();
+
+        let first = hub.connect();
+        let second = hub.connect();
+
+        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+
+        assert!(hub.attach_outbound(first, sender));
+
+        hub.set_subscriptions(first, vec!["note01".to_owned()]);
+        hub.set_subscriptions(second, vec!["clock01".to_owned()]);
+
+        let event = json!({
+            "t": "d",
+            "k": "kv:note01",
+            "d": {"text": "Rust"}
+        });
+
+        assert_eq!(hub.send_to_subscribers("note01", event.clone()), 1);
+        assert_eq!(receiver.try_recv().unwrap(), event);
+        assert!(receiver.try_recv().is_err());
     }
 
     #[test]

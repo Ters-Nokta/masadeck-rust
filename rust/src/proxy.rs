@@ -563,6 +563,98 @@ async fn observe_client_message(
         message
     }
 }
+async fn execute_local_kv_set(
+    message: &AxumMessage,
+    hub: &HubRuntime,
+    state_manager: &crate::state_manager::StateManager,
+) -> Option<AxumMessage> {
+    let AxumMessage::Text(text) = message else {
+        return None;
+    };
+
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(text.as_str()) else {
+        return None;
+    };
+
+    if value.get("t").and_then(serde_json::Value::as_str) != Some("op")
+        || value.get("op").and_then(serde_json::Value::as_str) != Some("kv.set")
+    {
+        return None;
+    }
+
+    let response = |error: Option<String>| {
+        let mut result = serde_json::json!({"t": "r"});
+
+        if let Some(id) = value.get("id") {
+            result["id"] = id.clone();
+        }
+
+        match error {
+            Some(error) => result["e"] = serde_json::Value::String(error),
+            None => result["ok"] = serde_json::Value::from(1),
+        }
+
+        AxumMessage::Text(result.to_string().into())
+    };
+
+    let Some(widget_id) = value.get("w").and_then(serde_json::Value::as_str) else {
+        return Some(response(Some("Widget kimliği eksik".to_owned())));
+    };
+
+    let Some(layout) = hub.layout_snapshot().await else {
+        return Some(response(Some("Düzen henüz hazır değil".to_owned())));
+    };
+
+    let widget = match authorize_registered_operation(&layout, widget_id, "kv.set") {
+        Ok(widget) => widget,
+        Err(
+            crate::hub::permissions::PermissionError::WidgetNotInLayout
+            | crate::hub::permissions::PermissionError::UnknownWidgetType,
+        ) => {
+            return Some(response(Some("Bu widget artık panelde yok".to_owned())));
+        }
+        Err(_) => {
+            return Some(response(Some("Bu widget'ın buna yetkisi yok".to_owned())));
+        }
+    };
+
+    let empty_args = serde_json::Value::Null;
+    let args = value.get("a").unwrap_or(&empty_args);
+
+    if let Err(error) = apply_rust_kv_set(
+        state_manager,
+        &widget.widget_type,
+        widget_id,
+        args,
+        local_day,
+    ) {
+        return Some(response(Some(error)));
+    }
+
+    let snapshot = match state_manager.snapshot() {
+        Ok(snapshot) => snapshot,
+        Err(error) => return Some(response(Some(error.to_string()))),
+    };
+
+    let data = snapshot
+        .get("kv")
+        .and_then(serde_json::Value::as_object)
+        .and_then(|kv| kv.get(widget_id))
+        .cloned()
+        .unwrap_or(serde_json::Value::Null);
+
+    hub.send_to_subscribers(
+        widget_id,
+        serde_json::json!({
+            "t": "d",
+            "k": format!("kv:{widget_id}"),
+            "d": data,
+            "e": null
+        }),
+    );
+
+    Some(response(None))
+}
 async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
     // `legacy_base` is an HTTP origin used by the ordinary HTTP proxy. The
     // WebSocket client connector requires a ws:// or wss:// URI; passing the
@@ -641,6 +733,8 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
     debug!(upstream = %legacy_ws_url, status = %handshake_response.status(),
         "Rust WebSocket compatibility tunnel opened");
     let client_id = state.hub.connect();
+    let (client_outbound, mut client_outbound_rx) = tokio::sync::mpsc::unbounded_channel();
+    state.hub.attach_outbound(client_id, client_outbound);
     let (mut browser_tx, mut browser_rx) = browser.split();
     let (mut legacy_tx, mut legacy_rx) = legacy.split();
 
@@ -660,10 +754,29 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
                     }
                     continue;
                 }
+                if let Some(response) =
+                    execute_local_kv_set(&message, &state.hub, &state.state_manager).await
+                {
+                    if browser_tx.send(response).await.is_err() {
+                        break;
+                    }
+                    continue;
+                }
+
                 let message = observe_client_message(message, &state.hub, &state.state_manager, client_id).await;
                 audit_operation_message(&message, &state.hub).await;
                 let Some(message) = to_legacy(message) else { break; };
                 if legacy_tx.send(message).await.is_err() || is_close { break; }
+            }
+            outgoing = client_outbound_rx.recv() => {
+                let Some(message) = outgoing else { break; };
+                if browser_tx
+                    .send(AxumMessage::Text(message.to_string().into()))
+                    .await
+                    .is_err()
+                {
+                    break;
+                }
             }
             outgoing = legacy_rx.next() => {
                 let Some(Ok(message)) = outgoing else { break; };
@@ -792,8 +905,8 @@ fn to_browser(message: WsMessage) -> Option<AxumMessage> {
 #[cfg(test)]
 mod tests {
     use super::{
-        guard_inbound_message, is_hop_by_hop, legacy_tcp_target, legacy_websocket_url,
-        reject_unauthorized_operation, to_browser, to_legacy, MessageRateLimiter,
+        guard_inbound_message, is_hop_by_hop, legacy_tcp_target, legacy_websocket_url, to_browser,
+        to_legacy, MessageRateLimiter,
     };
     use crate::hub::runtime::HubRuntime;
     use axum::extract::ws::{CloseFrame as AxumCloseFrame, Message as AxumMessage};
@@ -1044,6 +1157,84 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
+    #[tokio::test]
+    async fn websocket_executes_kv_set_in_rust_and_publishes_to_subscribers() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+
+        let dir =
+            std::env::temp_dir().join(format!("masadeck-native-kv-{}-{nonce}", std::process::id()));
+
+        let store = std::sync::Arc::new(crate::store::Store::open(&dir).unwrap());
+        let manager = crate::state_manager::StateManager::primary_writer(store);
+        let hub = HubRuntime::new();
+
+        hub.update_layout(serde_json::json!({
+            "t": "layout",
+            "rev": 1,
+            "pages": [{
+                "id": "main",
+                "widgets": [{
+                    "id": "note01",
+                    "type": "note",
+                    "o": {}
+                }]
+            }]
+        }))
+        .await;
+
+        let client_id = hub.connect();
+        let (sender, mut receiver) = tokio::sync::mpsc::unbounded_channel();
+
+        hub.attach_outbound(client_id, sender);
+        hub.set_subscriptions(client_id, vec!["note01".to_owned()]);
+
+        let message = AxumMessage::Text(
+            serde_json::json!({
+                "t": "op",
+                "id": 41,
+                "w": "note01",
+                "op": "kv.set",
+                "a": {"v": {"text": "Rust native"}}
+            })
+            .to_string()
+            .into(),
+        );
+
+        let response = super::execute_local_kv_set(&message, &hub, &manager)
+            .await
+            .unwrap();
+
+        let AxumMessage::Text(response) = response else {
+            panic!("expected operation response");
+        };
+
+        let response: serde_json::Value = serde_json::from_str(response.as_str()).unwrap();
+
+        assert_eq!(response["t"], "r");
+        assert_eq!(response["id"], 41);
+        assert_eq!(response["ok"], 1);
+
+        let event = receiver.try_recv().unwrap();
+        assert_eq!(event["t"], "d");
+        assert_eq!(event["k"], "kv:note01");
+        assert_eq!(event["d"]["text"], "Rust native");
+
+        let snapshot = manager.snapshot().unwrap();
+        assert_eq!(snapshot["kv"]["note01"]["text"], "Rust native");
+
+        tokio::time::sleep(std::time::Duration::from_millis(1700)).await;
+
+        let disk: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(dir.join("state.json")).unwrap()).unwrap();
+
+        assert_eq!(disk["kv"]["note01"]["text"], "Rust native");
+
+        hub.disconnect(client_id);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
     #[tokio::test]
     async fn websocket_rejects_unauthorized_operations_before_node_forwarding() {
         let hub = HubRuntime::new();
