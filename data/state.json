@@ -122,16 +122,17 @@
   "2026-12-31": {
    "LockApp.exe": 14,
    "Idle": 3,
-   "Windows Gezgini": 40,
-   "SearchHost": 5,
+   "Windows Gezgini": 41,
+   "SearchHost": 8,
    "Windows Start Experience Host": 9,
    "Windows Shell Experience Host": 1,
    "Sucrose.Update": 6,
-   "Windows Terminal Host": 304,
-   "ChatGPT Classic": 396,
-   "Helium": 446,
+   "Windows Terminal Host": 327,
+   "ChatGPT Classic": 404,
+   "Helium": 456,
    "Electron": 218,
-   "SnippingTool.exe": 2
+   "SnippingTool.exe": 2,
+   "Notepad.exe": 45
   }
  },
  "aprof": [],
