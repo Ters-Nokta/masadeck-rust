@@ -223,6 +223,95 @@ pub async fn rust_state_mutate(
         )),
     }
 }
+pub async fn rust_state_snapshot(
+    State(app_state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(payload): Json<serde_json::Value>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let expected = std::env::var("MASADECK_RUST_INTERNAL_TOKEN").unwrap_or_default();
+
+    let received = headers
+        .get("x-masadeck-internal")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default();
+
+    if expected.is_empty() || received != expected.as_str() {
+        return Err((
+            StatusCode::FORBIDDEN,
+            Json(serde_json::json!({
+                "ok": false,
+                "error": "Yetkisiz snapshot isteği"
+            })),
+        ));
+    }
+
+    let state_snapshot = payload.get("state");
+    let config_snapshot = payload.get("config");
+
+    if state_snapshot.is_none() && config_snapshot.is_none() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "ok": false,
+                "error": "state veya config gerekli"
+            })),
+        ));
+    }
+
+    for snapshot in [state_snapshot, config_snapshot].into_iter().flatten() {
+        if !snapshot.is_object() {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({
+                    "ok": false,
+                    "error": "Snapshot bir JSON nesnesi olmalı"
+                })),
+            ));
+        }
+    }
+
+    let flush_now = payload
+        .get("flush")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+
+    if let Some(snapshot) = state_snapshot {
+        app_state
+            .state_manager
+            .replace_state_snapshot(snapshot, flush_now)
+            .map_err(|error| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(serde_json::json!({
+                        "ok": false,
+                        "error": error.to_string()
+                    })),
+                )
+            })?;
+    }
+
+    if let Some(snapshot) = config_snapshot {
+        app_state
+            .state_manager
+            .replace_config_snapshot(snapshot, flush_now)
+            .map_err(|error| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(serde_json::json!({
+                        "ok": false,
+                        "error": error.to_string()
+                    })),
+                )
+            })?;
+    }
+
+    Ok(Json(serde_json::json!({
+        "ok": true,
+        "mode": "rust-snapshot-writer",
+        "persisted": flush_now,
+        "queued": !flush_now
+    })))
+}
 pub async fn local_only(
     State(state): State<Arc<AppState>>,
     request: Request,

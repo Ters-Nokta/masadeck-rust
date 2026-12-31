@@ -71,4 +71,16 @@ let ls = null, cert = loadCert(ips().map(x => x.ip), yerelAd()), lanErr = '';
 function lan(on) { if (!on) { duyur(false); config.devices.forEach(d => kick(d.id)); ls?.close(); ls?.closeAllConnections(); ls = null; lanErr = ''; return; } if (ls) return; return new Promise(res => { const x = https.createServer({ cert: cert.cert, key: cert.key, minVersion: 'TLSv1.2' }, wrap(phone)); x.on('upgrade', (q, s, h) => { s.on('error', () => {}); const d = device(q); if (q.url !== '/ws' || !d || q.headers.origin !== 'https://' + q.headers.host) return s.destroy(); const w = accept(q, s, h); if (w) { d.last = Date.now(); saveConfig(); join(w, { device: d.id }); } }); x.on('error', e => { lanErr = e.code === 'EADDRINUSE' ? `${config.lanPort} numaralı kapı dolu` : e.message; ls = null; res(); }); x.on('tlsClientError', () => {}); x.requestTimeout = 36e5; /* büyük video yavaş ağda uzun sürebilir */ x.listen(config.lanPort, LAN_HOST, () => { ls = x; lanErr = ''; duyur(true, config.lanPort, LAN_HOST); res(); }); }); }
 srv.on('error', e => { if (e.code === 'EADDRINUSE' && process.argv.includes('--ac')) { spawn('explorer.exe', [`http://127.0.0.1:${PORT}`], { detached: true, stdio: 'ignore' }).unref(); setTimeout(() => process.exit(0), 500); return; } console.error(e.code === 'EADDRINUSE' ? `MasaDeck zaten açık: http://127.0.0.1:${PORT}` : e.message); process.exit(1); });
 srv.listen(PORT, '127.0.0.1', async () => { bridge.start(); bridge.setPing(config.ping); if (config.lan) await lan(true); relayout(); console.log(`MasaDeck hazır: http://127.0.0.1:${PORT}`); if (process.argv.includes('--ac')) spawn('explorer.exe', [`http://127.0.0.1:${PORT}`]); });
-const bye = () => { stopTasks(); flush(); bridge.stop(); setTimeout(() => process.exit(0), 400); }; process.on('SIGINT', bye); process.on('SIGTERM', bye); process.on('uncaughtException', e => console.error('Beklenmeyen hata:', e)); process.on('unhandledRejection', e => console.error('Beklenmeyen hata:', e)); void state;
+let closing = false;
+const bye = async () => {
+  if (closing) return;
+  closing = true;
+  stopTasks();
+  try {
+    await flush();
+  } catch (error) {
+    console.error('Kapanış kaydı başarısız:', error.message);
+  }
+  bridge.stop();
+  process.exit(0);
+}; process.on('SIGINT', bye); process.on('SIGTERM', bye); process.on('uncaughtException', e => console.error('Beklenmeyen hata:', e)); process.on('unhandledRejection', e => console.error('Beklenmeyen hata:', e)); void state;

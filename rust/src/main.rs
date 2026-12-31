@@ -110,6 +110,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .route("/api/rust/state/health", get(http_local::rust_state_health))
         .route("/api/rust/state/shadow", get(http_local::rust_state_shadow))
         .route("/api/rust/state/op", post(http_local::rust_state_mutate))
+        .route(
+            "/api/rust/state/snapshot",
+            post(http_local::rust_state_snapshot),
+        )
         .route("/ws", get(proxy::websocket))
         .fallback(proxy::dispatch)
         .with_state(state.clone())

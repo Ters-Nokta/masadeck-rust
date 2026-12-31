@@ -28,6 +28,7 @@ pub enum PersistenceMode {
 pub struct StateManager {
     store: Arc<Store>,
     state: Mutex<Value>,
+    config: Mutex<Value>,
     mode: PersistenceMode,
     ctime_events: Mutex<u64>,
 }
@@ -46,9 +47,11 @@ impl StateManager {
 
     fn new(store: Arc<Store>, mode: PersistenceMode) -> Self {
         let state = store.state().clone();
+        let config = store.config().clone();
         Self {
             store,
             state: Mutex::new(state),
+            config: Mutex::new(config),
             mode,
             ctime_events: Mutex::new(0),
         }
@@ -67,6 +70,52 @@ impl StateManager {
             .lock()
             .map(|state| state.clone())
             .map_err(lock_error)
+    }
+
+    pub fn replace_state_snapshot(&self, snapshot: &Value, flush_now: bool) -> io::Result<()> {
+        if !snapshot.is_object() {
+            return Err(invalid("state snapshot must be an object"));
+        }
+
+        let mut state = self.state.lock().map_err(lock_error)?;
+        let previous = state.clone();
+        *state = snapshot.clone();
+
+        let result = if flush_now {
+            self.store.save_state_snapshot(&state)
+        } else {
+            self.store.schedule_state_snapshot(&state)
+        };
+
+        if let Err(error) = result {
+            *state = previous;
+            return Err(error);
+        }
+
+        Ok(())
+    }
+
+    pub fn replace_config_snapshot(&self, snapshot: &Value, flush_now: bool) -> io::Result<()> {
+        if !snapshot.is_object() {
+            return Err(invalid("config snapshot must be an object"));
+        }
+
+        let mut config = self.config.lock().map_err(lock_error)?;
+        let previous = config.clone();
+        *config = snapshot.clone();
+
+        let result = if flush_now {
+            self.store.save_config_snapshot(&config)
+        } else {
+            self.store.schedule_config_snapshot(&config)
+        };
+
+        if let Err(error) = result {
+            *config = previous;
+            return Err(error);
+        }
+
+        Ok(())
     }
 
     /// Mirrors hub.js `notify`: message/title are bounded and inbox is capped at 50.
@@ -1010,6 +1059,40 @@ mod tests {
         let disk: Value =
             serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
         assert_eq!(disk["inbox"][0]["m"], "persist-me");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn node_snapshot_handoff_persists_state_and_config() {
+        let (dir, manager) = manager("node-snapshot-handoff", false);
+
+        let state = json!({
+            "kv": {
+                "note01": {
+                    "text": "persisted"
+                }
+            },
+            "inbox": []
+        });
+
+        let config = json!({
+            "port": 8787,
+            "pages": []
+        });
+
+        manager.replace_state_snapshot(&state, true).unwrap();
+        manager.replace_config_snapshot(&config, true).unwrap();
+
+        let disk_state: Value =
+            serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
+
+        let disk_config: Value =
+            serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
+
+        assert_eq!(disk_state, state);
+        assert_eq!(disk_config, config);
+        assert!(!manager.writes_enabled());
+
         fs::remove_dir_all(dir).unwrap();
     }
 }
