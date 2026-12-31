@@ -127,9 +127,9 @@
    "Windows Start Experience Host": 9,
    "Windows Shell Experience Host": 1,
    "Sucrose.Update": 6,
-   "Windows Terminal Host": 288,
-   "ChatGPT Classic": 372,
-   "Helium": 411,
+   "Windows Terminal Host": 302,
+   "ChatGPT Classic": 396,
+   "Helium": 433,
    "Electron": 218,
    "SnippingTool.exe": 2
   }
