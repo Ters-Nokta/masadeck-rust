@@ -655,6 +655,33 @@ async fn execute_local_kv_set(
 
     Some(response(None))
 }
+fn prepare_rust_kv_mirror(message: &AxumMessage, token: &str) -> Option<WsMessage> {
+    if token.is_empty() {
+        return None;
+    }
+
+    let AxumMessage::Text(text) = message else {
+        return None;
+    };
+
+    let mut value = serde_json::from_str::<serde_json::Value>(text.as_str()).ok()?;
+
+    if value.get("t").and_then(serde_json::Value::as_str) != Some("op")
+        || value.get("op").and_then(serde_json::Value::as_str) != Some("kv.set")
+    {
+        return None;
+    }
+
+    let object = value.as_object_mut()?;
+    object.remove("id");
+    object.insert(
+        "_rustPersisted".to_owned(),
+        serde_json::Value::String(token.to_owned()),
+    );
+
+    let normalized = serde_json::to_string(&value).ok()?;
+    Some(WsMessage::Text(normalized.into()))
+}
 async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
     // `legacy_base` is an HTTP origin used by the ordinary HTTP proxy. The
     // WebSocket client connector requires a ws:// or wss:// URI; passing the
@@ -757,9 +784,31 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
                 if let Some(response) =
                     execute_local_kv_set(&message, &state.hub, &state.state_manager).await
                 {
+                    let succeeded = match &response {
+                        AxumMessage::Text(text) => serde_json::from_str::<serde_json::Value>(
+                            text.as_str(),
+                        )
+                        .ok()
+                        .and_then(|value| value.get("ok").and_then(serde_json::Value::as_i64))
+                            == Some(1),
+                        _ => false,
+                    };
+
                     if browser_tx.send(response).await.is_err() {
                         break;
                     }
+
+                    if succeeded {
+                        let token = std::env::var("MASADECK_RUST_INTERNAL_TOKEN")
+                            .unwrap_or_default();
+
+                        if let Some(mirror) = prepare_rust_kv_mirror(&message, &token) {
+                            if legacy_tx.send(mirror).await.is_err() {
+                                break;
+                            }
+                        }
+                    }
+
                     continue;
                 }
 
@@ -1294,5 +1343,36 @@ mod tests {
         assert!(super::reject_unauthorized_operation(&allowed, &hub)
             .await
             .is_none());
+    }
+
+    #[test]
+    fn rust_kv_mirror_removes_request_id_and_adds_internal_marker() {
+        let message = AxumMessage::Text(
+            serde_json::json!({
+                "t": "op",
+                "id": 41,
+                "w": "note01",
+                "op": "kv.set",
+                "a": {"v": {"text": "Rust"}}
+            })
+            .to_string()
+            .into(),
+        );
+
+        let mirrored = super::prepare_rust_kv_mirror(&message, "test-token").unwrap();
+
+        let WsMessage::Text(text) = mirrored else {
+            panic!("expected text message");
+        };
+
+        let value: serde_json::Value = serde_json::from_str(text.as_str()).unwrap();
+
+        assert_eq!(value["t"], "op");
+        assert_eq!(value["op"], "kv.set");
+        assert_eq!(value["w"], "note01");
+        assert_eq!(value["_rustPersisted"], "test-token");
+        assert!(value.get("id").is_none());
+
+        assert!(super::prepare_rust_kv_mirror(&message, "").is_none());
     }
 }
