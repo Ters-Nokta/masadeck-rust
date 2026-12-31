@@ -401,6 +401,56 @@ fn local_day() -> String {
     format!("{:04}-{:02}-{:02}", year, month, day)
 }
 
+async fn reject_unauthorized_operation(
+    message: &AxumMessage,
+    hub: &HubRuntime,
+) -> Option<AxumMessage> {
+    let AxumMessage::Text(text) = message else {
+        return None;
+    };
+
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(text.as_str()) else {
+        return None;
+    };
+
+    if value.get("t").and_then(serde_json::Value::as_str) != Some("op") {
+        return None;
+    }
+
+    let reject = |reason: &str| {
+        let mut response = serde_json::json!({
+            "t": "r",
+            "e": reason
+        });
+
+        if let Some(id) = value.get("id") {
+            response["id"] = id.clone();
+        }
+
+        AxumMessage::Text(response.to_string().into())
+    };
+
+    let Some(widget_id) = value.get("w").and_then(serde_json::Value::as_str) else {
+        return Some(reject("Widget kimliği eksik"));
+    };
+
+    let Some(operation) = value.get("op").and_then(serde_json::Value::as_str) else {
+        return Some(reject("İşlem bilgisi eksik"));
+    };
+
+    let Some(layout) = hub.layout_snapshot().await else {
+        return Some(reject("Düzen henüz hazır değil"));
+    };
+
+    match authorize_registered_operation(&layout, widget_id, operation) {
+        Ok(_) => None,
+        Err(
+            crate::hub::permissions::PermissionError::WidgetNotInLayout
+            | crate::hub::permissions::PermissionError::UnknownWidgetType,
+        ) => Some(reject("Bu widget artık panelde yok")),
+        Err(_) => Some(reject("Bu widget'ın buna yetkisi yok")),
+    }
+}
 async fn observe_client_message(
     message: AxumMessage,
     hub: &HubRuntime,
@@ -604,6 +654,12 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
                     Some(message) => message,
                     None => continue,
                 };
+                if let Some(rejection) = reject_unauthorized_operation(&message, &state.hub).await {
+                    if browser_tx.send(rejection).await.is_err() {
+                        break;
+                    }
+                    continue;
+                }
                 let message = observe_client_message(message, &state.hub, &state.state_manager, client_id).await;
                 audit_operation_message(&message, &state.hub).await;
                 let Some(message) = to_legacy(message) else { break; };
@@ -736,8 +792,8 @@ fn to_browser(message: WsMessage) -> Option<AxumMessage> {
 #[cfg(test)]
 mod tests {
     use super::{
-        guard_inbound_message, is_hop_by_hop, legacy_tcp_target, legacy_websocket_url, to_browser,
-        to_legacy, MessageRateLimiter,
+        guard_inbound_message, is_hop_by_hop, legacy_tcp_target, legacy_websocket_url,
+        reject_unauthorized_operation, to_browser, to_legacy, MessageRateLimiter,
     };
     use axum::extract::ws::{CloseFrame as AxumCloseFrame, Message as AxumMessage};
     use std::time::{Duration, Instant};
@@ -985,5 +1041,66 @@ mod tests {
 
         hub.disconnect(client_id);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[tokio::test]
+    async fn websocket_rejects_unauthorized_operations_before_node_forwarding() {
+        let hub = HubRuntime::new();
+
+        hub.update_layout(serde_json::json!({
+            "t": "layout",
+            "rev": 1,
+            "pages": [{
+                "id": "main",
+                "widgets": [{
+                    "id": "note01",
+                    "type": "note",
+                    "o": {}
+                }]
+            }]
+        }))
+        .await;
+
+        let denied = AxumMessage::Text(
+            serde_json::json!({
+                "t": "op",
+                "id": 7,
+                "w": "note01",
+                "op": "input.key",
+                "a": {"k": "enter"}
+            })
+            .to_string()
+            .into(),
+        );
+
+        let response = super::reject_unauthorized_operation(&denied, &hub)
+            .await
+            .unwrap();
+
+        let AxumMessage::Text(response) = response else {
+            panic!("expected rejection response");
+        };
+
+        let response: serde_json::Value = serde_json::from_str(response.as_str()).unwrap();
+
+        assert_eq!(response["t"], "r");
+        assert_eq!(response["id"], 7);
+        assert_eq!(response["e"], "Bu widget'ın buna yetkisi yok");
+
+        let allowed = AxumMessage::Text(
+            serde_json::json!({
+                "t": "op",
+                "id": 8,
+                "w": "note01",
+                "op": "kv.set",
+                "a": {"v": {"text": "Rust"}}
+            })
+            .to_string()
+            .into(),
+        );
+
+        assert!(super::reject_unauthorized_operation(&allowed, &hub)
+            .await
+            .is_none());
     }
 }
