@@ -23,7 +23,7 @@ use std::{
 use std::fs::File;
 
 use serde::Serialize;
-use serde_json::{Map, Value, json};
+use serde_json::{json, Map, Value};
 
 #[derive(Debug, Clone)]
 struct LoadedDocument {
@@ -79,11 +79,8 @@ impl Store {
             default_config(),
             "config.json",
         );
-        let (state, state_info) = load_with_backup(
-            &data_dir.join("state.json"),
-            default_state(),
-            "state.json",
-        );
+        let (state, state_info) =
+            load_with_backup(&data_dir.join("state.json"), default_state(), "state.json");
 
         Ok(Self {
             data_dir,
@@ -247,7 +244,12 @@ impl Store {
     }
 
     fn cancel_pending_state(&self) -> io::Result<bool> {
-        Ok(self.state_pending.lock().map_err(lock_error)?.take().is_some())
+        Ok(self
+            .state_pending
+            .lock()
+            .map_err(lock_error)?
+            .take()
+            .is_some())
     }
 
     /// Reports metadata only; no config values, device hashes, tokens, or secret material.
@@ -288,18 +290,34 @@ fn load_with_backup(
                 Ok(parsed) => {
                     if let Some(overlay) = parsed.as_object() {
                         let merged = merge_shallow(defaults.clone(), overlay);
-                        return (merged, LoadedDocument { source, bytes: bytes.len() as u64 });
+                        return (
+                            merged,
+                            LoadedDocument {
+                                source,
+                                bytes: bytes.len() as u64,
+                            },
+                        );
                     }
                     tracing::warn!(file = label, path = %candidate.display(), "JSON root is not an object; trying backup/defaults");
                 }
-                Err(error) => tracing::warn!(file = label, path = %candidate.display(), error = %error, "JSON file is invalid; trying backup/defaults"),
+                Err(error) => {
+                    tracing::warn!(file = label, path = %candidate.display(), error = %error, "JSON file is invalid; trying backup/defaults")
+                }
             },
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-            Err(error) => tracing::warn!(file = label, path = %candidate.display(), error = %error, "Could not read JSON file; trying backup/defaults"),
+            Err(error) => {
+                tracing::warn!(file = label, path = %candidate.display(), error = %error, "Could not read JSON file; trying backup/defaults")
+            }
         }
     }
 
-    (defaults, LoadedDocument { source: "defaults", bytes: 0 })
+    (
+        defaults,
+        LoadedDocument {
+            source: "defaults",
+            bytes: 0,
+        },
+    )
 }
 
 /// Node store.js performs `{ ...defaults, ...parsed }` (shallow top-level merge).
@@ -316,7 +334,10 @@ fn serialize_snapshot(value: &Value) -> io::Result<Vec<u8>> {
     let formatter = serde_json::ser::PrettyFormatter::with_indent(b" ");
     let mut serializer = serde_json::Serializer::with_formatter(&mut output, formatter);
     value.serialize(&mut serializer).map_err(|error| {
-        io::Error::new(io::ErrorKind::InvalidData, format!("JSON serialization failed: {error}"))
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("JSON serialization failed: {error}"),
+        )
     })?;
     drop(serializer);
     // JSON.stringify(value, null, 1) does not append a trailing newline.
@@ -330,11 +351,21 @@ fn backup_path(primary: &Path) -> PathBuf {
 }
 
 fn write_synced_temp(target: &Path, bytes: &[u8]) -> io::Result<PathBuf> {
-    let parent = target.parent().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "target has no parent directory"))?;
-    let name = target.file_name().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "target has no file name"))?;
+    let parent = target.parent().ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "target has no parent directory",
+        )
+    })?;
+    let name = target
+        .file_name()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "target has no file name"))?;
 
     for attempt in 0..16_u8 {
-        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
         let mut temp_name = name.to_os_string();
         temp_name.push(format!(".tmp-{}-{nonce}-{attempt}", std::process::id()));
         let temp_path = parent.join(temp_name);
@@ -361,7 +392,10 @@ fn write_synced_temp(target: &Path, bytes: &[u8]) -> io::Result<PathBuf> {
             Err(error) => return Err(error),
         }
     }
-    Err(io::Error::new(io::ErrorKind::AlreadyExists, "could not allocate a unique temporary file name"))
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "could not allocate a unique temporary file name",
+    ))
 }
 
 fn replace_same_directory(temp: &Path, target: &Path) -> io::Result<()> {
@@ -371,7 +405,11 @@ fn replace_same_directory(temp: &Path, target: &Path) -> io::Result<()> {
 
         #[link(name = "Kernel32")]
         unsafe extern "system" {
-            fn MoveFileExW(existing_file_name: *const u16, new_file_name: *const u16, flags: u32) -> i32;
+            fn MoveFileExW(
+                existing_file_name: *const u16,
+                new_file_name: *const u16,
+                flags: u32,
+            ) -> i32;
         }
 
         const MOVEFILE_REPLACE_EXISTING: u32 = 0x1;
@@ -379,16 +417,24 @@ fn replace_same_directory(temp: &Path, target: &Path) -> io::Result<()> {
         let temp_wide: Vec<u16> = temp.as_os_str().encode_wide().chain(Some(0)).collect();
         let target_wide: Vec<u16> = target.as_os_str().encode_wide().chain(Some(0)).collect();
         let result = unsafe {
-            MoveFileExW(temp_wide.as_ptr(), target_wide.as_ptr(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)
+            MoveFileExW(
+                temp_wide.as_ptr(),
+                target_wide.as_ptr(),
+                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+            )
         };
-        if result == 0 { return Err(io::Error::last_os_error()); }
+        if result == 0 {
+            return Err(io::Error::last_os_error());
+        }
         Ok(())
     }
     #[cfg(not(windows))]
     {
         fs::rename(temp, target)?;
         if let Some(parent) = target.parent() {
-            if let Ok(directory) = File::open(parent) { let _ = directory.sync_all(); }
+            if let Ok(directory) = File::open(parent) {
+                let _ = directory.sync_all();
+            }
         }
         Ok(())
     }
@@ -398,7 +444,10 @@ fn write_atomic_file(target: &Path, bytes: &[u8]) -> io::Result<()> {
     let temp = write_synced_temp(target, bytes)?;
     match replace_same_directory(&temp, target) {
         Ok(()) => Ok(()),
-        Err(error) => { let _ = fs::remove_file(&temp); Err(error) }
+        Err(error) => {
+            let _ = fs::remove_file(&temp);
+            Err(error)
+        }
     }
 }
 
@@ -426,7 +475,9 @@ fn persist_json_with_backup(primary: &Path, value: &Value) -> io::Result<()> {
 
 fn widget(id: &str, kind: &str, x: u32, y: u32, w: u32, h: u32, options: Option<Value>) -> Value {
     let mut result = json!({"id":id,"type":kind,"x":x,"y":y,"w":w,"h":h});
-    if let Some(options) = options { result["o"] = options; }
+    if let Some(options) = options {
+        result["o"] = options;
+    }
     result
 }
 
@@ -443,7 +494,7 @@ fn default_config() -> Value {
         ]}),
         json!({"id":"kod","name":"Kod","widgets":[
             widget("sessions00","sessions",0,0,6,4,None), widget("quotas60","quotas",6,0,3,2,None), widget("pomodoro90","pomodoro",9,0,3,2,None), widget("githubstars62","github-stars",6,2,3,2,None), widget("checklist92","checklist",9,2,3,4,None), widget("scriptpad04","script-pad",0,4,6,2,None), widget("hackernews64","hackernews",6,4,3,2,None)
-        ]})
+        ]}),
     ];
     json!({
         "port":8787,"lanPort":8788,"lan":false,"place":{"name":"İstanbul","lat":41.01,"lon":28.95},
@@ -460,11 +511,22 @@ fn default_state() -> Value {
 mod tests {
     use super::Store;
     use serde_json::{json, Value};
-    use std::{fs, path::PathBuf, thread, time::{Duration, SystemTime, UNIX_EPOCH}};
+    use std::{
+        fs,
+        path::PathBuf,
+        thread,
+        time::{Duration, SystemTime, UNIX_EPOCH},
+    };
 
     fn temp_dir(label: &str) -> PathBuf {
-        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        std::env::temp_dir().join(format!("masadeck-store-{label}-{}-{nonce}", std::process::id()))
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!(
+            "masadeck-store-{label}-{}-{nonce}",
+            std::process::id()
+        ))
     }
 
     #[test]
@@ -487,7 +549,11 @@ mod tests {
     fn primary_file_is_loaded_with_the_same_shallow_merge_as_node() {
         let dir = temp_dir("primary");
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("config.json"), r##"{"theme":"kagit","custom":true,"place":{"name":"Ankara"}}"##).unwrap();
+        fs::write(
+            dir.join("config.json"),
+            r##"{"theme":"kagit","custom":true,"place":{"name":"Ankara"}}"##,
+        )
+        .unwrap();
         fs::write(dir.join("state.json"), r#"{"kv":{"a":1},"inbox":["x"]}"#).unwrap();
         let store = Store::open(&dir).unwrap();
         assert_eq!(store.diagnostics().config.source, "primary");
@@ -525,7 +591,8 @@ mod tests {
         assert_eq!(store.diagnostics().config.source, "backup");
         store.save_config_snapshot(&json!({"theme":"new"})).unwrap();
         assert_eq!(fs::read(dir.join("config.json.bak")).unwrap(), good_backup);
-        let saved: Value = serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
+        let saved: Value =
+            serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
         assert_eq!(saved["theme"], "new");
         fs::remove_dir_all(dir).unwrap();
     }
@@ -554,9 +621,16 @@ mod tests {
         let store = Store::open(&dir).unwrap();
         let next = json!({"theme":"kagit","revision":2});
         store.save_config_snapshot(&next).unwrap();
-        assert_eq!(serde_json::from_slice::<Value>(&fs::read(&primary).unwrap()).unwrap(), next);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&fs::read(&primary).unwrap()).unwrap(),
+            next
+        );
         assert_eq!(fs::read(dir.join("config.json.bak")).unwrap(), previous);
-        assert!(fs::read_dir(&dir).unwrap().all(|entry| !entry.unwrap().file_name().to_string_lossy().contains(".tmp-")));
+        assert!(fs::read_dir(&dir).unwrap().all(|entry| !entry
+            .unwrap()
+            .file_name()
+            .to_string_lossy()
+            .contains(".tmp-")));
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -566,7 +640,10 @@ mod tests {
         let store = Store::open(&dir).unwrap();
         let state = json!({"kv":{"fresh":true}});
         store.save_state_snapshot(&state).unwrap();
-        assert_eq!(serde_json::from_slice::<Value>(&fs::read(dir.join("state.json")).unwrap()).unwrap(), state);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&fs::read(dir.join("state.json")).unwrap()).unwrap(),
+            state
+        );
         assert!(!dir.join("state.json.bak").exists());
         fs::remove_dir_all(dir).unwrap();
     }
@@ -578,7 +655,9 @@ mod tests {
         let secret_bytes = br#"{"api":"dpapi-ciphertext"}"#;
         fs::write(dir.join("secrets.json"), secret_bytes).unwrap();
         let store = Store::open(&dir).unwrap();
-        store.save_config_snapshot(&json!({"theme":"oled"})).unwrap();
+        store
+            .save_config_snapshot(&json!({"theme":"oled"}))
+            .unwrap();
         store.save_state_snapshot(&json!({"kv":{}})).unwrap();
         assert_eq!(fs::read(dir.join("secrets.json")).unwrap(), secret_bytes);
         fs::remove_dir_all(dir).unwrap();
@@ -591,13 +670,21 @@ mod tests {
         let mut workers = Vec::new();
         for n in 0..8 {
             let store = std::sync::Arc::clone(&store);
-            workers.push(thread::spawn(move || store.save_state_snapshot(&json!({"writer":n,"items":[1,2,3]})).unwrap()));
+            workers.push(thread::spawn(move || {
+                store
+                    .save_state_snapshot(&json!({"writer":n,"items":[1,2,3]}))
+                    .unwrap()
+            }));
         }
-        for worker in workers { worker.join().unwrap(); }
-        let parsed: Value = serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
+        for worker in workers {
+            worker.join().unwrap();
+        }
+        let parsed: Value =
+            serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
         assert!(parsed["writer"].as_u64().is_some());
-        assert_eq!(parsed["items"], json!([1,2,3]));
-        let backup: Value = serde_json::from_slice(&fs::read(dir.join("state.json.bak")).unwrap()).unwrap();
+        assert_eq!(parsed["items"], json!([1, 2, 3]));
+        let backup: Value =
+            serde_json::from_slice(&fs::read(dir.join("state.json.bak")).unwrap()).unwrap();
         assert!(backup["writer"].as_u64().is_some());
         fs::remove_dir_all(dir).unwrap();
     }
@@ -620,13 +707,21 @@ mod tests {
     fn config_debounce_resets_the_250ms_deadline() {
         let dir = temp_dir("config-debounce");
         let store = Store::open(&dir).unwrap();
-        store.schedule_config_snapshot(&json!({"revision":1})).unwrap();
+        store
+            .schedule_config_snapshot(&json!({"revision":1}))
+            .unwrap();
         thread::sleep(Duration::from_millis(200));
-        store.schedule_config_snapshot(&json!({"revision":2})).unwrap();
+        store
+            .schedule_config_snapshot(&json!({"revision":2}))
+            .unwrap();
         thread::sleep(Duration::from_millis(100));
-        assert!(!dir.join("config.json").exists(), "old config timer must have been cancelled");
+        assert!(
+            !dir.join("config.json").exists(),
+            "old config timer must have been cancelled"
+        );
         thread::sleep(Duration::from_millis(250));
-        let saved: Value = serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
+        let saved: Value =
+            serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
         assert_eq!(saved["revision"], 2);
         fs::remove_dir_all(dir).unwrap();
     }
@@ -635,11 +730,16 @@ mod tests {
     fn state_debounce_keeps_first_1500ms_deadline_but_saves_latest_snapshot() {
         let dir = temp_dir("state-debounce");
         let store = Store::open(&dir).unwrap();
-        store.schedule_state_snapshot(&json!({"revision":1})).unwrap();
+        store
+            .schedule_state_snapshot(&json!({"revision":1}))
+            .unwrap();
         thread::sleep(Duration::from_millis(1000));
-        store.schedule_state_snapshot(&json!({"revision":2})).unwrap();
+        store
+            .schedule_state_snapshot(&json!({"revision":2}))
+            .unwrap();
         thread::sleep(Duration::from_millis(650));
-        let saved: Value = serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
+        let saved: Value =
+            serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
         assert_eq!(saved["revision"], 2);
         fs::remove_dir_all(dir).unwrap();
     }
@@ -649,17 +749,27 @@ mod tests {
         let dir = temp_dir("flush-pending");
         let store = Store::open(&dir).unwrap();
         store.schedule_state_snapshot(&json!({"old":true})).unwrap();
-        store.schedule_config_snapshot(&json!({"old":true})).unwrap();
+        store
+            .schedule_config_snapshot(&json!({"old":true}))
+            .unwrap();
         let config = json!({"theme":"final"});
         let state = json!({"kv":{"final":true}});
         store.flush_pending_snapshots(&config, &state).unwrap();
-        let saved_config: Value = serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
-        let saved_state: Value = serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
+        let saved_config: Value =
+            serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
+        let saved_state: Value =
+            serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
         assert_eq!(saved_config, config);
         assert_eq!(saved_state, state);
         thread::sleep(Duration::from_millis(1600));
-        assert_eq!(serde_json::from_slice::<Value>(&fs::read(dir.join("config.json")).unwrap()).unwrap(), config);
-        assert_eq!(serde_json::from_slice::<Value>(&fs::read(dir.join("state.json")).unwrap()).unwrap(), state);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&fs::read(dir.join("config.json")).unwrap()).unwrap(),
+            config
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&fs::read(dir.join("state.json")).unwrap()).unwrap(),
+            state
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 }

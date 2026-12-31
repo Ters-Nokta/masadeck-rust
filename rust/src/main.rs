@@ -1,15 +1,21 @@
 mod catalog;
 mod http_local;
+#[allow(dead_code)]
+mod hub;
 mod proxy;
-mod store;
 #[allow(dead_code)]
 mod state_manager;
+mod store;
 // The Rust gateway enforces the same WebSocket message-size ceiling before tunneling to Node.
 mod protocol;
 
 use std::{env, error::Error, net::SocketAddr, path::PathBuf, sync::Arc};
 
-use axum::{middleware, routing::{get, post}, Router};
+use axum::{
+    middleware,
+    routing::{get, post},
+    Router,
+};
 use tokio::net::TcpListener;
 use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
@@ -19,7 +25,9 @@ use crate::http_local::{health, local_only, store_health, AppState};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
         .with_target(false)
         .compact()
         .init();
@@ -27,7 +35,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let default_root = manifest_dir
         .parent()
-        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "Rust crate must live inside the MasaDeck project"))?
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Rust crate must live inside the MasaDeck project",
+            )
+        })?
         .to_path_buf();
     let project_root = env::var_os("MASADECK_ROOT")
         .map(PathBuf::from)
@@ -45,7 +58,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
     if widget_count != 166 {
         return Err(std::io::Error::other(format!(
             "Widget contract mismatch: expected 166, found {widget_count}"
-        )).into());
+        ))
+        .into());
     }
 
     let legacy_port = env::var("MASADECK_LEGACY_PORT")
@@ -75,6 +89,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         "Rust read-only config/state shadow loaded"
     );
 
+    let hub = Arc::new(crate::hub::runtime::HubRuntime::new());
+
     let state = Arc::new(AppState {
         project_root,
         web_root,
@@ -84,11 +100,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
         proxy_client,
         store,
         state_manager,
+        hub,
     });
 
     let app = Router::new()
         .route("/api/health", get(health))
         .route("/api/rust/store/health", get(store_health))
+        .route("/api/rust/hub/health", get(http_local::rust_hub_health))
         .route("/api/rust/state/health", get(http_local::rust_state_health))
         .route("/api/rust/state/shadow", get(http_local::rust_state_shadow))
         .route("/api/rust/state/op", post(http_local::rust_state_mutate))

@@ -10,9 +10,8 @@ pub const DEVICE_REMOVED_CLOSE_CODE: u16 = 4001;
 pub const AUDIO_SAMPLE_RATE_PREFIX_BYTES: usize = 4;
 
 pub const INBOUND_JSON_TYPES: &[&str] = &["sub", "face", "op"];
-pub const OUTBOUND_JSON_TYPES: &[&str] = &[
-    "layout", "map", "d", "r", "toast", "rev", "page", "paired",
-];
+pub const OUTBOUND_JSON_TYPES: &[&str] =
+    &["layout", "map", "d", "r", "toast", "rev", "page", "paired"];
 
 #[cfg(test)]
 mod tests {

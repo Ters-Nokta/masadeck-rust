@@ -38,10 +38,12 @@ mod tests {
 
     #[test]
     fn integration_contract_is_preserved() {
-        let integrations = contract()["integrations"].as_object().expect("integrations object");
+        let integrations = contract()["integrations"]
+            .as_object()
+            .expect("integrations object");
         for key in [
-            "ics", "obs", "spotify", "github", "gitea", "ha", "mail", "slack",
-            "trello", "steam", "mqtt", "klipper", "bambu", "octo", "nas", "jelly", "plex",
+            "ics", "obs", "spotify", "github", "gitea", "ha", "mail", "slack", "trello", "steam",
+            "mqtt", "klipper", "bambu", "octo", "nas", "jelly", "plex",
         ] {
             assert!(integrations.contains_key(key), "missing integration {key}");
         }
