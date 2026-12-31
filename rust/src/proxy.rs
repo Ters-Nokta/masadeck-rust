@@ -339,15 +339,7 @@ where
             done,
             day.as_deref(),
         )
-        .map_err(|error| error.to_string())?;
-
-    let snapshot = manager.snapshot().map_err(|error| error.to_string())?;
-
-    manager
-        .replace_state_snapshot(&snapshot, false)
-        .map_err(|error| error.to_string())?;
-
-    Ok(())
+        .map_err(|error| error.to_string())
 }
 
 #[cfg(windows)]
@@ -860,7 +852,7 @@ mod tests {
             std::env::temp_dir().join(format!("masadeck-proxy-kv-{}-{nonce}", std::process::id()));
 
         let store = std::sync::Arc::new(crate::store::Store::open(&dir).unwrap());
-        let manager = crate::state_manager::StateManager::shadow(store);
+        let manager = crate::state_manager::StateManager::primary_writer(store);
 
         super::apply_rust_kv_set(
             &manager,
@@ -914,7 +906,7 @@ mod tests {
         ));
 
         let store = std::sync::Arc::new(crate::store::Store::open(&dir).unwrap());
-        let manager = crate::state_manager::StateManager::shadow(store);
+        let manager = crate::state_manager::StateManager::primary_writer(store);
         let hub = crate::hub::runtime::HubRuntime::new();
 
         hub.update_layout(serde_json::json!({
@@ -951,7 +943,8 @@ mod tests {
             panic!("expected text message");
         };
 
-        let allowed_value: serde_json::Value = serde_json::from_str(allowed_text.as_str()).unwrap();
+        let _allowed_value: serde_json::Value =
+            serde_json::from_str(allowed_text.as_str()).unwrap();
 
         let state = manager.snapshot().unwrap();
         assert_eq!(state["kv"]["note01"]["text"], "rust-persisted");

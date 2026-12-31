@@ -79,14 +79,16 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .map(PathBuf::from)
         .unwrap_or_else(|| project_root.join("data"));
     let store = Arc::new(store::Store::open(&data_dir)?);
-    let state_manager = Arc::new(crate::state_manager::StateManager::shadow(store.clone()));
+    let state_manager = Arc::new(crate::state_manager::StateManager::primary_writer(
+        store.clone(),
+    ));
     let store_report = store.diagnostics();
     info!(
         config_source = store_report.config.source,
         state_source = store_report.state.source,
         config_keys = store_report.config.top_level_keys,
         state_keys = store_report.state.top_level_keys,
-        "Rust read-only config/state shadow loaded"
+        "Rust primary config/state writer loaded"
     );
 
     let hub = Arc::new(crate::hub::runtime::HubRuntime::new());

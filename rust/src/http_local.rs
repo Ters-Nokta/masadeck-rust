@@ -48,10 +48,17 @@ pub async fn health() -> Json<HealthReply> {
     })
 }
 
-pub async fn store_health(
-    State(state): State<Arc<AppState>>,
-) -> Json<crate::store::StoreDiagnostics> {
-    Json(state.store.diagnostics())
+pub async fn store_health(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    let diagnostics = state.store.diagnostics();
+
+    Json(serde_json::json!({
+        "component": "rust-store-primary-writer",
+        "mode": state.state_manager.mode_name(),
+        "config": diagnostics.config,
+        "state": diagnostics.state,
+        "secrets_owner": diagnostics.secrets_owner,
+        "writes_enabled": state.state_manager.writes_enabled()
+    }))
 }
 /// Reports metadata about the Rust State Manager's startup snapshot only.
 /// It does not imply that the snapshot follows later Node.js writes.
@@ -65,8 +72,8 @@ pub async fn rust_state_health(
     };
     axum::Json(serde_json::json!({
         "component": "rust-state-manager",
-        "mode": "shadow-only",
-        "source": "startup-snapshot",
+        "mode": manager.mode_name(),
+        "source": "runtime-manager",
         "writes_enabled": manager.writes_enabled(),
         "snapshot_available": snapshot_available,
         "top_level_keys": top_level_keys
@@ -84,8 +91,8 @@ pub async fn rust_state_shadow(
         .snapshot()
         .map_err(|_| axum::http::StatusCode::INTERNAL_SERVER_ERROR)?;
     Ok(axum::Json(serde_json::json!({
-        "mode": "shadow-only",
-        "source": "startup-snapshot",
+        "mode": state.0.state_manager.mode_name(),
+        "source": "runtime-manager",
         "writes_enabled": state.0.state_manager.writes_enabled(),
         "state": snapshot
     })))
@@ -213,8 +220,8 @@ pub async fn rust_state_mutate(
         Ok(operation) => Ok(axum::Json(serde_json::json!({
             "ok": true,
             "operation": operation,
-            "mode": "shadow-only",
-            "persisted": false,
+            "mode": state.state_manager.mode_name(),
+            "persisted": state.state_manager.writes_enabled(),
             "writes_enabled": state.state_manager.writes_enabled()
         }))),
         Err(error) => Err((

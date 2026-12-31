@@ -22,6 +22,7 @@ use crate::store::Store;
 pub enum PersistenceMode {
     ShadowOnly,
     CanaryWriter,
+    PrimaryWriter,
 }
 
 #[derive(Debug)]
@@ -45,6 +46,10 @@ impl StateManager {
         Self::new(store, PersistenceMode::CanaryWriter)
     }
 
+    pub fn primary_writer(store: Arc<Store>) -> Self {
+        Self::new(store, PersistenceMode::PrimaryWriter)
+    }
+
     fn new(store: Arc<Store>, mode: PersistenceMode) -> Self {
         let state = store.state().clone();
         let config = store.config().clone();
@@ -62,7 +67,18 @@ impl StateManager {
     }
 
     pub fn writes_enabled(&self) -> bool {
-        self.mode == PersistenceMode::CanaryWriter
+        matches!(
+            self.mode,
+            PersistenceMode::CanaryWriter | PersistenceMode::PrimaryWriter
+        )
+    }
+
+    pub fn mode_name(&self) -> &'static str {
+        match self.mode {
+            PersistenceMode::ShadowOnly => "shadow-only",
+            PersistenceMode::CanaryWriter => "canary-writer",
+            PersistenceMode::PrimaryWriter => "primary-writer",
+        }
     }
 
     pub fn snapshot(&self) -> io::Result<Value> {
@@ -1092,6 +1108,42 @@ mod tests {
         assert_eq!(disk_state, state);
         assert_eq!(disk_config, config);
         assert!(!manager.writes_enabled());
+
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn primary_writer_persists_direct_mutations_and_config() {
+        let dir = temp_dir("primary-writer");
+        let store = Arc::new(Store::open(&dir).unwrap());
+        let manager = StateManager::primary_writer(store);
+
+        assert_eq!(manager.mode(), PersistenceMode::PrimaryWriter);
+        assert!(manager.writes_enabled());
+
+        manager.notify("rust-primary", Some("test")).unwrap();
+
+        manager
+            .replace_config_snapshot(
+                &json!({
+                    "port": 8789,
+                    "pages": []
+                }),
+                false,
+            )
+            .unwrap();
+
+        thread::sleep(Duration::from_millis(1700));
+
+        let disk_state: Value =
+            serde_json::from_slice(&fs::read(dir.join("state.json")).unwrap()).unwrap();
+
+        let disk_config: Value =
+            serde_json::from_slice(&fs::read(dir.join("config.json")).unwrap()).unwrap();
+
+        assert_eq!(disk_state["inbox"][0]["m"], "rust-primary");
+        assert_eq!(disk_state["inbox"][0]["title"], "test");
+        assert_eq!(disk_config["port"], 8789);
 
         fs::remove_dir_all(dir).unwrap();
     }
