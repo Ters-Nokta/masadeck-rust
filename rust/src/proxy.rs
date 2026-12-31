@@ -304,7 +304,7 @@ fn js_number(value: &serde_json::Value) -> Option<f64> {
     number.is_finite().then_some(number)
 }
 
-fn apply_shadow_kv_set<F>(
+fn apply_rust_kv_set<F>(
     manager: &crate::state_manager::StateManager,
     widget_type: &str,
     widget_id: &str,
@@ -339,7 +339,15 @@ where
             done,
             day.as_deref(),
         )
-        .map_err(|error| error.to_string())
+        .map_err(|error| error.to_string())?;
+
+    let snapshot = manager.snapshot().map_err(|error| error.to_string())?;
+
+    manager
+        .replace_state_snapshot(&snapshot, false)
+        .map_err(|error| error.to_string())?;
+
+    Ok(())
 }
 
 #[cfg(windows)]
@@ -402,34 +410,39 @@ fn local_day() -> String {
 }
 
 async fn observe_client_message(
-    message: &AxumMessage,
+    message: AxumMessage,
     hub: &HubRuntime,
     state_manager: &crate::state_manager::StateManager,
     client_id: u64,
-) {
-    let AxumMessage::Text(text) = message else {
-        return;
+) -> AxumMessage {
+    let AxumMessage::Text(text) = &message else {
+        return message;
     };
 
-    let Ok(value) = serde_json::from_str::<serde_json::Value>(text.as_str()) else {
-        return;
+    let Ok(mut value) = serde_json::from_str::<serde_json::Value>(text.as_str()) else {
+        return message;
     };
+
+    let had_marker = value
+        .as_object_mut()
+        .and_then(|object| object.remove("_rustPersisted"))
+        .is_some();
 
     hub.touch(client_id);
 
+    let mut persisted = false;
+
     match value.get("t").and_then(serde_json::Value::as_str) {
         Some("sub") => {
-            let Some(ids) = value.get("ids").and_then(serde_json::Value::as_array) else {
-                return;
-            };
+            if let Some(ids) = value.get("ids").and_then(serde_json::Value::as_array) {
+                let widget_ids = ids
+                    .iter()
+                    .take(crate::protocol::MAX_WIDGET_SUBSCRIPTIONS)
+                    .map(js_string)
+                    .collect();
 
-            let widget_ids = ids
-                .iter()
-                .take(crate::protocol::MAX_WIDGET_SUBSCRIPTIONS)
-                .map(js_string)
-                .collect();
-
-            hub.set_subscriptions(client_id, widget_ids);
+                hub.set_subscriptions(client_id, widget_ids);
+            }
         }
         Some("face") => {
             hub.set_flags(
@@ -440,59 +453,72 @@ async fn observe_client_message(
             );
         }
         Some("op") => {
-            let Some(widget_id) = value.get("w").and_then(serde_json::Value::as_str) else {
-                return;
-            };
+            if let (Some(widget_id), Some(operation)) = (
+                value.get("w").and_then(serde_json::Value::as_str),
+                value.get("op").and_then(serde_json::Value::as_str),
+            ) {
+                if let Some(layout) = hub.layout_snapshot().await {
+                    if let Ok(widget) =
+                        authorize_registered_operation(&layout, widget_id, operation)
+                    {
+                        if operation == "kv.set" {
+                            let empty_args = serde_json::Value::Null;
+                            let args = value.get("a").unwrap_or(&empty_args);
 
-            let Some(operation) = value.get("op").and_then(serde_json::Value::as_str) else {
-                return;
-            };
+                            match apply_rust_kv_set(
+                                state_manager,
+                                &widget.widget_type,
+                                widget_id,
+                                args,
+                                local_day,
+                            ) {
+                                Ok(()) => persisted = true,
+                                Err(error) => {
+                                    warn!(
+                                        widget_id = %widget_id,
+                                        widget_type = %widget.widget_type,
+                                        error = %error,
+                                        "Rust kv.set persistence mismatch; forwarding unchanged"
+                                    );
+                                }
+                            }
+                        }
 
-            let Some(layout) = hub.layout_snapshot().await else {
-                return;
-            };
+                        let enabled = value
+                            .get("a")
+                            .and_then(|args| args.get("on"))
+                            .is_some_and(js_truthy);
 
-            let widget = match authorize_registered_operation(&layout, widget_id, operation) {
-                Ok(widget) => widget,
-                Err(_) => return,
-            };
-
-            if operation == "kv.set" {
-                let empty_args = serde_json::Value::Null;
-                let args = value.get("a").unwrap_or(&empty_args);
-
-                if let Err(error) = apply_shadow_kv_set(
-                    state_manager,
-                    &widget.widget_type,
-                    widget_id,
-                    args,
-                    local_day,
-                ) {
-                    warn!(
-                        widget_id = %widget_id,
-                        widget_type = %widget.widget_type,
-                        error = %error,
-                        "Rust shadow kv.set mismatch; forwarding unchanged"
-                    );
+                        match operation {
+                            "audio.ptt" => {
+                                hub.set_flags(client_id, Some(enabled), None, None);
+                            }
+                            "listen.set" => {
+                                hub.set_flags(client_id, None, Some(enabled), None);
+                            }
+                            _ => {}
+                        }
+                    }
                 }
-            }
-
-            let enabled = value
-                .get("a")
-                .and_then(|args| args.get("on"))
-                .is_some_and(js_truthy);
-
-            match operation {
-                "audio.ptt" => {
-                    hub.set_flags(client_id, Some(enabled), None, None);
-                }
-                "listen.set" => {
-                    hub.set_flags(client_id, None, Some(enabled), None);
-                }
-                _ => {}
             }
         }
         _ => {}
+    }
+
+    if persisted {
+        if let Ok(token) = std::env::var("MASADECK_RUST_INTERNAL_TOKEN") {
+            if !token.is_empty() {
+                value["_rustPersisted"] = serde_json::Value::String(token);
+            }
+        }
+    }
+
+    if had_marker || persisted {
+        let normalized = serde_json::to_string(&value).unwrap_or_else(|_| text.to_string());
+
+        AxumMessage::Text(normalized.into())
+    } else {
+        message
     }
 }
 async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
@@ -586,7 +612,7 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
                     Some(message) => message,
                     None => continue,
                 };
-                observe_client_message(&message, &state.hub, &state.state_manager, client_id).await;
+                let message = observe_client_message(message, &state.hub, &state.state_manager, client_id).await;
                 audit_operation_message(&message, &state.hub).await;
                 let Some(message) = to_legacy(message) else { break; };
                 if legacy_tx.send(message).await.is_err() || is_close { break; }
@@ -823,8 +849,8 @@ mod tests {
         assert_eq!(frame.reason.to_string(), "device removed");
     }
 
-    #[test]
-    fn kv_set_shadow_mirrors_node_merge_and_pomodoro_focus() {
+    #[tokio::test]
+    async fn kv_set_rust_persists_node_merge_and_pomodoro_focus() {
         let nonce = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -836,7 +862,7 @@ mod tests {
         let store = std::sync::Arc::new(crate::store::Store::open(&dir).unwrap());
         let manager = crate::state_manager::StateManager::shadow(store);
 
-        super::apply_shadow_kv_set(
+        super::apply_rust_kv_set(
             &manager,
             "pomodoro",
             "pomodoro90",
@@ -847,7 +873,7 @@ mod tests {
         )
         .unwrap();
 
-        super::apply_shadow_kv_set(
+        super::apply_rust_kv_set(
             &manager,
             "pomodoro",
             "pomodoro90",
@@ -860,17 +886,23 @@ mod tests {
         .unwrap();
 
         let state = manager.snapshot().unwrap();
-
         assert_eq!(state["kv"]["pomodoro90"]["active"], true);
         assert_eq!(state["kv"]["pomodoro90"]["left"], 0);
         assert_eq!(state["focus"]["2026-12-31"], 25);
-        assert!(!dir.join("state.json").exists());
+
+        tokio::time::sleep(std::time::Duration::from_millis(1700)).await;
+
+        let disk: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(dir.join("state.json")).unwrap()).unwrap();
+
+        assert_eq!(disk["kv"]["pomodoro90"]["left"], 0);
+        assert_eq!(disk["focus"]["2026-12-31"], 25);
 
         std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[tokio::test]
-    async fn websocket_kv_set_shadow_updates_only_authorized_widgets() {
+    async fn websocket_kv_set_rust_persists_only_authorized_widgets() {
         let nonce = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -907,16 +939,22 @@ mod tests {
                 "id": 1,
                 "w": "note01",
                 "op": "kv.set",
-                "a": {"v": {"text": "shadow-test"}}
+                "a": {"v": {"text": "rust-persisted"}}
             })
             .to_string()
             .into(),
         );
 
-        super::observe_client_message(&allowed, &hub, &manager, client_id).await;
+        let allowed = super::observe_client_message(allowed, &hub, &manager, client_id).await;
+
+        let AxumMessage::Text(allowed_text) = allowed else {
+            panic!("expected text message");
+        };
+
+        let allowed_value: serde_json::Value = serde_json::from_str(allowed_text.as_str()).unwrap();
 
         let state = manager.snapshot().unwrap();
-        assert_eq!(state["kv"]["note01"]["text"], "shadow-test");
+        assert_eq!(state["kv"]["note01"]["text"], "rust-persisted");
 
         let denied = AxumMessage::Text(
             serde_json::json!({
@@ -924,17 +962,33 @@ mod tests {
                 "id": 2,
                 "w": "note01",
                 "op": "input.key",
-                "a": {"k": "enter"}
+                "a": {"k": "enter"},
+                "_rustPersisted": "forged"
             })
             .to_string()
             .into(),
         );
 
-        super::observe_client_message(&denied, &hub, &manager, client_id).await;
+        let denied = super::observe_client_message(denied, &hub, &manager, client_id).await;
+
+        let AxumMessage::Text(denied_text) = denied else {
+            panic!("expected text message");
+        };
+
+        let denied_value: serde_json::Value = serde_json::from_str(denied_text.as_str()).unwrap();
+
+        assert!(denied_value.get("_rustPersisted").is_none());
 
         let state = manager.snapshot().unwrap();
         assert!(state["kv"]["note01"].get("k").is_none());
-        assert!(!dir.join("state.json").exists());
+
+        tokio::time::sleep(std::time::Duration::from_millis(1700)).await;
+
+        let disk: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(dir.join("state.json")).unwrap()).unwrap();
+
+        assert_eq!(disk["kv"]["note01"]["text"], "rust-persisted");
+        assert!(disk["kv"]["note01"].get("k").is_none());
 
         hub.disconnect(client_id);
         std::fs::remove_dir_all(dir).unwrap();
