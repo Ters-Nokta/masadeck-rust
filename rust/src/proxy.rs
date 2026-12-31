@@ -165,68 +165,16 @@ fn legacy_websocket_url(legacy_base: &str) -> Option<String> {
     Some(format!("ws://{authority}/ws"))
 }
 
-async fn observe_legacy_layout(message: &WsMessage, hub: &HubRuntime) {
+fn is_legacy_layout(message: &WsMessage) -> bool {
     let WsMessage::Text(text) = message else {
-        return;
+        return false;
     };
 
     let Ok(value) = serde_json::from_str::<serde_json::Value>(text.as_str()) else {
-        return;
+        return false;
     };
 
-    if value.get("t").and_then(serde_json::Value::as_str) != Some("layout") {
-        return;
-    }
-
-    if value
-        .get("pages")
-        .and_then(serde_json::Value::as_array)
-        .is_none()
-    {
-        return;
-    }
-
-    hub.update_layout(value).await;
-}
-
-fn native_layout_from_legacy(
-    message: &WsMessage,
-    state_manager: &crate::state_manager::StateManager,
-) -> Option<crate::layout::NativeLayout> {
-    let WsMessage::Text(text) = message else {
-        return None;
-    };
-
-    let source = serde_json::from_str::<serde_json::Value>(text.as_str()).ok()?;
-
-    if source.get("t").and_then(serde_json::Value::as_str) != Some("layout")
-        || source
-            .get("pages")
-            .and_then(serde_json::Value::as_array)
-            .is_none()
-    {
-        return None;
-    }
-
-    let version = source.get("v").and_then(serde_json::Value::as_str)?;
-    let revision = source.get("rev").and_then(serde_json::Value::as_u64)?;
-    let config = state_manager.config_snapshot().ok()?;
-
-    if config
-        .get("pages")
-        .and_then(serde_json::Value::as_array)
-        .is_none()
-    {
-        return None;
-    }
-
-    let mut native = crate::layout::build_layout(&config, version, revision);
-
-    if let Some(face) = source.get("face") {
-        native.message["face"] = face.clone();
-    }
-
-    Some(native)
+    value.get("t").and_then(serde_json::Value::as_str) == Some("layout")
 }
 async fn audit_operation_message(message: &AxumMessage, hub: &HubRuntime) {
     let AxumMessage::Text(text) = message else {
@@ -804,6 +752,17 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
     let (mut browser_tx, mut browser_rx) = browser.split();
     let (mut legacy_tx, mut legacy_rx) = legacy.split();
 
+    if let Some(layout) = state.hub.layout_snapshot().await {
+        if browser_tx
+            .send(AxumMessage::Text(layout.to_string().into()))
+            .await
+            .is_err()
+        {
+            let _ = state.hub.disconnect(client_id);
+            return;
+        }
+    }
+
     let mut inbound_rate = MessageRateLimiter::new();
     loop {
         tokio::select! {
@@ -870,28 +829,10 @@ async fn websocket_tunnel(browser: WebSocket, state: std::sync::Arc<AppState>) {
                 let Some(Ok(message)) = outgoing else { break; };
                 let is_close = matches!(&message, WsMessage::Close(_));
 
-                if let Some(native_layout) =
-                    native_layout_from_legacy(&message, &state.state_manager)
-                {
-                    debug!(
-                        app_icon_refs = native_layout.app_refs.len(),
-                        "Legacy layout replaced by native Rust layout"
-                    );
-
-                    state.hub.update_layout(native_layout.message.clone()).await;
-
-                    let outbound = AxumMessage::Text(
-                        native_layout.message.to_string().into()
-                    );
-
-                    if browser_tx.send(outbound).await.is_err() || is_close {
-                        break;
-                    }
-
+                if is_legacy_layout(&message) {
                     continue;
                 }
 
-                observe_legacy_layout(&message, &state.hub).await;
                 let Some(message) = to_browser(message) else { break; };
                 if browser_tx.send(message).await.is_err() || is_close { break; }
             }

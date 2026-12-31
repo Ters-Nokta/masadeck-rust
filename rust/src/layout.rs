@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::{collections::HashSet, fs, io, path::Path};
 
 use serde_json::{json, Map, Value};
 use sha1::{Digest, Sha1};
@@ -11,6 +11,27 @@ pub struct NativeLayout {
     pub app_refs: Vec<Value>,
 }
 
+pub fn asset_version(root: &Path) -> io::Result<String> {
+    let mut hasher = Sha1::new();
+
+    for directory in ["web", "web/w", "shared"] {
+        for entry in fs::read_dir(root.join(directory))? {
+            let entry = entry?;
+
+            if entry.file_type()?.is_file() {
+                hasher.update(fs::read(entry.path())?);
+            }
+        }
+    }
+
+    let digest = hasher.finalize();
+
+    Ok(digest
+        .iter()
+        .take(5)
+        .map(|byte| format!("{byte:02x}"))
+        .collect())
+}
 fn js_truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,

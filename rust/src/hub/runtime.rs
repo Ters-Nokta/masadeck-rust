@@ -80,6 +80,33 @@ impl HubRuntime {
         self.layout.read().await.clone()
     }
 
+    pub fn next_layout_revision(&self) -> u64 {
+        self.layout_revision
+            .fetch_add(1, Ordering::Relaxed)
+            .saturating_add(1)
+    }
+
+    pub async fn publish_layout(&self, layout: Value) -> usize {
+        self.update_layout(layout.clone()).await;
+
+        let clients = self
+            .clients
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+
+        let mut delivered = 0;
+
+        for client in clients.values() {
+            if let Some(sender) = &client.outbound {
+                if sender.send(layout.clone()).is_ok() {
+                    delivered += 1;
+                }
+            }
+        }
+
+        delivered
+    }
+
     pub fn connect(&self) -> u64 {
         let id = self.next_client_id.fetch_add(1, Ordering::Relaxed);
 
@@ -269,6 +296,32 @@ mod tests {
         assert_eq!(diagnostics.layout_updates, 1);
     }
 
+    #[tokio::test]
+    async fn published_layout_reaches_every_connected_client() {
+        let hub = HubRuntime::new();
+
+        let first = hub.connect();
+        let second = hub.connect();
+
+        let (first_tx, mut first_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (second_tx, mut second_rx) = tokio::sync::mpsc::unbounded_channel();
+
+        assert!(hub.attach_outbound(first, first_tx));
+        assert!(hub.attach_outbound(second, second_tx));
+
+        let revision = hub.next_layout_revision();
+        let layout = json!({
+            "t": "layout",
+            "rev": revision,
+            "pages": [{"id": "main", "widgets": []}]
+        });
+
+        assert_eq!(hub.publish_layout(layout.clone()).await, 2);
+        assert_eq!(first_rx.try_recv().unwrap(), layout);
+        assert_eq!(second_rx.try_recv().unwrap(), layout);
+        assert_eq!(hub.layout_snapshot().await, Some(layout));
+        assert_eq!(hub.diagnostics().layout_revision, revision);
+    }
     #[test]
     fn client_subscriptions_are_limited_to_eighty() {
         let hub = HubRuntime::new();

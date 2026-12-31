@@ -95,6 +95,25 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let hub = Arc::new(crate::hub::runtime::HubRuntime::new());
 
+    let initial_config = state_manager.config_snapshot()?;
+    let layout_version = crate::layout::asset_version(&project_root)?;
+    let initial_revision = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+
+    let initial_layout =
+        crate::layout::build_layout(&initial_config, &layout_version, initial_revision);
+
+    let initial_app_icon_refs = initial_layout.app_refs.len();
+    hub.update_layout(initial_layout.message).await;
+
+    info!(
+        revision = initial_revision,
+        app_icon_refs = initial_app_icon_refs,
+        "Rust native layout initialized from primary config"
+    );
+
     let state = Arc::new(AppState {
         project_root,
         web_root,

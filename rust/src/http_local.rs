@@ -312,6 +312,40 @@ pub async fn rust_state_snapshot(
             })?;
     }
 
+    if config_snapshot.is_some() {
+        let config = app_state.state_manager.config_snapshot().map_err(|error| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({
+                    "ok": false,
+                    "error": error.to_string()
+                })),
+            )
+        })?;
+
+        let version = crate::layout::asset_version(&app_state.project_root).map_err(|error| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({
+                    "ok": false,
+                    "error": error.to_string()
+                })),
+            )
+        })?;
+
+        let revision = app_state.hub.next_layout_revision();
+        let native = crate::layout::build_layout(&config, &version, revision);
+        let app_icon_refs = native.app_refs.len();
+
+        let delivered = app_state.hub.publish_layout(native.message).await;
+
+        tracing::debug!(
+            revision,
+            app_icon_refs,
+            delivered,
+            "Native Rust layout published after config snapshot"
+        );
+    }
     Ok(Json(serde_json::json!({
         "ok": true,
         "mode": "rust-snapshot-writer",
