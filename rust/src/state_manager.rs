@@ -88,6 +88,12 @@ impl StateManager {
             .map_err(lock_error)
     }
 
+    pub fn config_snapshot(&self) -> io::Result<Value> {
+        self.config
+            .lock()
+            .map(|config| config.clone())
+            .map_err(lock_error)
+    }
     pub fn replace_state_snapshot(&self, snapshot: &Value, flush_now: bool) -> io::Result<()> {
         if !snapshot.is_object() {
             return Err(invalid("state snapshot must be an object"));

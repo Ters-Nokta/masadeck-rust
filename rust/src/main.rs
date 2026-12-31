@@ -2,6 +2,8 @@ mod catalog;
 mod http_local;
 #[allow(dead_code)]
 mod hub;
+#[allow(dead_code)]
+mod layout;
 mod proxy;
 #[allow(dead_code)]
 mod state_manager;
