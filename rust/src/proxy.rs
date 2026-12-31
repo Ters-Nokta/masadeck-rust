@@ -795,6 +795,7 @@ mod tests {
         guard_inbound_message, is_hop_by_hop, legacy_tcp_target, legacy_websocket_url,
         reject_unauthorized_operation, to_browser, to_legacy, MessageRateLimiter,
     };
+    use crate::hub::runtime::HubRuntime;
     use axum::extract::ws::{CloseFrame as AxumCloseFrame, Message as AxumMessage};
     use std::time::{Duration, Instant};
     use tokio_tungstenite::tungstenite::{
